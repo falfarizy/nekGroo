@@ -5,6 +5,9 @@ import {
     type DayStatus,
 } from "./constants"
 
+// Jumlah booking scheduled per tanggal (YYYY-MM-DD) dari DB.
+export type BookedByDate = Record<string, number>
+
 export interface MonthRef {
     year: number
     month: number
@@ -36,6 +39,21 @@ export function addDays(date: Date, days: number): Date {
     const result = startOfDay(date)
     result.setDate(result.getDate() + days)
     return result
+}
+
+// "Hari ini" mengikuti Asia/Jakarta supaya sinkron dengan validasi server.
+export function getTodayInJakartaDate(): Date {
+    const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).formatToParts(new Date())
+
+    const part = (type: string) =>
+        Number(parts.find((item) => item.type === type)?.value ?? 0)
+
+    return startOfDay(new Date(part("year"), part("month") - 1, part("day")))
 }
 
 // Tanggal paling awal yang masih boleh dipesan (default: besok / H-1).
@@ -97,13 +115,14 @@ export function getDayState(params: {
     day: number
     today: Date
     value: string | null
+    bookedByDate: BookedByDate
 }): DayState {
-    const { year, month, day, today, value } = params
+    const { year, month, day, today, value, bookedByDate } = params
 
     const date = startOfDay(new Date(year, month, day))
     const iso = toLocalISO(date)
     const isPast = isBeforeBookingWindow(date, today)
-    const isFull = getBookedCount(year, month, day) >= MAX_SLOT_PER_DAY
+    const isFull = getAvailableSlots(iso, bookedByDate) <= 0
     const isSelected = value === iso
 
     const status: DayStatus = isSelected
@@ -122,18 +141,15 @@ export function getDayState(params: {
     }
 }
 
-// Mock: jumlah booking yang sudah masuk pada suatu tanggal (0..MAX_SLOT_PER_DAY).
-// Deterministik per bulan agar tampilan tiap bulan berbeda.
-export function getBookedCount(year: number, month: number, day: number): number {
-    const seed = (year + month) * 31 + day
-    return seed % (MAX_SLOT_PER_DAY + 1)
-}
-
-// Sisa slot yang masih bisa dipesan pada tanggal tertentu (ISO YYYY-MM-DD).
-export function getAvailableSlots(iso: string): number {
+// Sisa slot berdasarkan jumlah booking scheduled yang dikirim API dari DB.
+// Tanggal yang tidak ada di map berarti belum ada booking (0).
+export function getAvailableSlots(
+    iso: string,
+    bookedByDate: BookedByDate,
+): number {
     const date = new Date(`${iso}T00:00:00`)
     if (Number.isNaN(date.getTime())) return 0
 
-    const booked = getBookedCount(date.getFullYear(), date.getMonth(), date.getDate())
+    const booked = Math.max(0, bookedByDate[iso] ?? 0)
     return Math.max(0, MAX_SLOT_PER_DAY - booked)
 }

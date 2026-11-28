@@ -1,0 +1,1089 @@
+{
+  "id": "088e3e41-391e-442f-ad0f-75dd6dabe8cb",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.admins": {
+      "name": "admins",
+      "schema": "",
+      "columns": {
+        "idadmins": {
+          "name": "idadmins",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nama": {
+          "name": "nama",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password": {
+          "name": "password",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idroles": {
+          "name": "idroles",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "admins_idroles_roles_idroles_fk": {
+          "name": "admins_idroles_roles_idroles_fk",
+          "tableFrom": "admins",
+          "tableTo": "roles",
+          "columnsFrom": [
+            "idroles"
+          ],
+          "columnsTo": [
+            "idroles"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "admins_email_unique": {
+          "name": "admins_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.barang_jastip": {
+      "name": "barang_jastip",
+      "schema": "",
+      "columns": {
+        "idbarangjastip": {
+          "name": "idbarangjastip",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "kode": {
+          "name": "kode",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nama_barang": {
+          "name": "nama_barang",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga": {
+          "name": "harga",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stok": {
+          "name": "stok",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gambar": {
+          "name": "gambar",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "barang_jastip_kode_unique": {
+          "name": "barang_jastip_kode_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "kode"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "barang_jastip_stok_check": {
+          "name": "barang_jastip_stok_check",
+          "value": "\"barang_jastip\".\"stok\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.booking": {
+      "name": "booking",
+      "schema": "",
+      "columns": {
+        "idbooking": {
+          "name": "idbooking",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "idpelanggan": {
+          "name": "idpelanggan",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jadwal": {
+          "name": "jadwal",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slot": {
+          "name": "slot",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "status_booking_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'scheduled'"
+        },
+        "is_reschedule": {
+          "name": "is_reschedule",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "alasan_reschedule": {
+          "name": "alasan_reschedule",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "booking_jadwal_slot_unique": {
+          "name": "booking_jadwal_slot_unique",
+          "columns": [
+            {
+              "expression": "jadwal",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "slot",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "booking_idpelanggan_pelanggan_idpelanggan_fk": {
+          "name": "booking_idpelanggan_pelanggan_idpelanggan_fk",
+          "tableFrom": "booking",
+          "tableTo": "pelanggan",
+          "columnsFrom": [
+            "idpelanggan"
+          ],
+          "columnsTo": [
+            "idpelanggan"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "booking_slot_check": {
+          "name": "booking_slot_check",
+          "value": "\"booking\".\"slot\" between 1 and 6"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.detail_booking": {
+      "name": "detail_booking",
+      "schema": "",
+      "columns": {
+        "iddetailbooking": {
+          "name": "iddetailbooking",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "idbooking": {
+          "name": "idbooking",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idgrooming": {
+          "name": "idgrooming",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idkucing": {
+          "name": "idkucing",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kategori_umur": {
+          "name": "kategori_umur",
+          "type": "kategori_umur_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga_layanan": {
+          "name": "harga_layanan",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "detail_booking_idbooking_booking_idbooking_fk": {
+          "name": "detail_booking_idbooking_booking_idbooking_fk",
+          "tableFrom": "detail_booking",
+          "tableTo": "booking",
+          "columnsFrom": [
+            "idbooking"
+          ],
+          "columnsTo": [
+            "idbooking"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "detail_booking_idgrooming_grooming_idgrooming_fk": {
+          "name": "detail_booking_idgrooming_grooming_idgrooming_fk",
+          "tableFrom": "detail_booking",
+          "tableTo": "grooming",
+          "columnsFrom": [
+            "idgrooming"
+          ],
+          "columnsTo": [
+            "idgrooming"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "detail_booking_idkucing_kucing_idkucing_fk": {
+          "name": "detail_booking_idkucing_kucing_idkucing_fk",
+          "tableFrom": "detail_booking",
+          "tableTo": "kucing",
+          "columnsFrom": [
+            "idkucing"
+          ],
+          "columnsTo": [
+            "idkucing"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.detail_jastip": {
+      "name": "detail_jastip",
+      "schema": "",
+      "columns": {
+        "iddetailjastip": {
+          "name": "iddetailjastip",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "idjastip": {
+          "name": "idjastip",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idbarangjastip": {
+          "name": "idbarangjastip",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jumlah": {
+          "name": "jumlah",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subtotal": {
+          "name": "subtotal",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "detail_jastip_idjastip_jastip_idjastip_fk": {
+          "name": "detail_jastip_idjastip_jastip_idjastip_fk",
+          "tableFrom": "detail_jastip",
+          "tableTo": "jastip",
+          "columnsFrom": [
+            "idjastip"
+          ],
+          "columnsTo": [
+            "idjastip"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "detail_jastip_idbarangjastip_barang_jastip_idbarangjastip_fk": {
+          "name": "detail_jastip_idbarangjastip_barang_jastip_idbarangjastip_fk",
+          "tableFrom": "detail_jastip",
+          "tableTo": "barang_jastip",
+          "columnsFrom": [
+            "idbarangjastip"
+          ],
+          "columnsTo": [
+            "idbarangjastip"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "detail_jastip_jumlah_check": {
+          "name": "detail_jastip_jumlah_check",
+          "value": "\"detail_jastip\".\"jumlah\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.detail_voucher": {
+      "name": "detail_voucher",
+      "schema": "",
+      "columns": {
+        "iddetailvoucher": {
+          "name": "iddetailvoucher",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "idvoucher": {
+          "name": "idvoucher",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idpelanggan": {
+          "name": "idpelanggan",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tanggal_digunakan": {
+          "name": "tanggal_digunakan",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "keterangan": {
+          "name": "keterangan",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "detail_voucher_idvoucher_voucher_idvoucher_fk": {
+          "name": "detail_voucher_idvoucher_voucher_idvoucher_fk",
+          "tableFrom": "detail_voucher",
+          "tableTo": "voucher",
+          "columnsFrom": [
+            "idvoucher"
+          ],
+          "columnsTo": [
+            "idvoucher"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        },
+        "detail_voucher_idpelanggan_pelanggan_idpelanggan_fk": {
+          "name": "detail_voucher_idpelanggan_pelanggan_idpelanggan_fk",
+          "tableFrom": "detail_voucher",
+          "tableTo": "pelanggan",
+          "columnsFrom": [
+            "idpelanggan"
+          ],
+          "columnsTo": [
+            "idpelanggan"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.grooming": {
+      "name": "grooming",
+      "schema": "",
+      "columns": {
+        "idgrooming": {
+          "name": "idgrooming",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "jenis": {
+          "name": "jenis",
+          "type": "jenis_grooming_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kategori": {
+          "name": "kategori",
+          "type": "kategori_kucing_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "harga": {
+          "name": "harga",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "grooming_jenis_kategori_unique": {
+          "name": "grooming_jenis_kategori_unique",
+          "columns": [
+            {
+              "expression": "jenis",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "kategori",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.jastip": {
+      "name": "jastip",
+      "schema": "",
+      "columns": {
+        "idjastip": {
+          "name": "idjastip",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "idpelanggan": {
+          "name": "idpelanggan",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "total_harga": {
+          "name": "total_harga",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "jastip_idpelanggan_pelanggan_idpelanggan_fk": {
+          "name": "jastip_idpelanggan_pelanggan_idpelanggan_fk",
+          "tableFrom": "jastip",
+          "tableTo": "pelanggan",
+          "columnsFrom": [
+            "idpelanggan"
+          ],
+          "columnsTo": [
+            "idpelanggan"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.kucing": {
+      "name": "kucing",
+      "schema": "",
+      "columns": {
+        "idkucing": {
+          "name": "idkucing",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nama": {
+          "name": "nama",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ras": {
+          "name": "ras",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kategori": {
+          "name": "kategori",
+          "type": "kategori_kucing_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jenis_kelamin": {
+          "name": "jenis_kelamin",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hitungkunjungan": {
+          "name": "hitungkunjungan",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "idpelanggan": {
+          "name": "idpelanggan",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "kucing_idpelanggan_pelanggan_idpelanggan_fk": {
+          "name": "kucing_idpelanggan_pelanggan_idpelanggan_fk",
+          "tableFrom": "kucing",
+          "tableTo": "pelanggan",
+          "columnsFrom": [
+            "idpelanggan"
+          ],
+          "columnsTo": [
+            "idpelanggan"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pelanggan": {
+      "name": "pelanggan",
+      "schema": "",
+      "columns": {
+        "idpelanggan": {
+          "name": "idpelanggan",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nama": {
+          "name": "nama",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "phone": {
+          "name": "phone",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alamat": {
+          "name": "alamat",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "pelanggan_email_unique": {
+          "name": "pelanggan_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        },
+        "pelanggan_phone_unique": {
+          "name": "pelanggan_phone_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "phone"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pembayaran": {
+      "name": "pembayaran",
+      "schema": "",
+      "columns": {
+        "idpembayaran": {
+          "name": "idpembayaran",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "idbooking": {
+          "name": "idbooking",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idjastip": {
+          "name": "idjastip",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "total_harga": {
+          "name": "total_harga",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jumlah_diskon": {
+          "name": "jumlah_diskon",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "harga_setelah_diskon": {
+          "name": "harga_setelah_diskon",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "metode_pembayaran": {
+          "name": "metode_pembayaran",
+          "type": "metode_pembayaran_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "status_pembayaran_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'unpaid'"
+        },
+        "waktu_pembayaran": {
+          "name": "waktu_pembayaran",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pembayaran_idbooking_booking_idbooking_fk": {
+          "name": "pembayaran_idbooking_booking_idbooking_fk",
+          "tableFrom": "pembayaran",
+          "tableTo": "booking",
+          "columnsFrom": [
+            "idbooking"
+          ],
+          "columnsTo": [
+            "idbooking"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        },
+        "pembayaran_idjastip_jastip_idjastip_fk": {
+          "name": "pembayaran_idjastip_jastip_idjastip_fk",
+          "tableFrom": "pembayaran",
+          "tableTo": "jastip",
+          "columnsFrom": [
+            "idjastip"
+          ],
+          "columnsTo": [
+            "idjastip"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.pengajuan_booking": {
+      "name": "pengajuan_booking",
+      "schema": "",
+      "columns": {
+        "idpengajuan": {
+          "name": "idpengajuan",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "idbooking": {
+          "name": "idbooking",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "jenis_pengajuan": {
+          "name": "jenis_pengajuan",
+          "type": "jenis_pengajuan_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tanggal_reschedule": {
+          "name": "tanggal_reschedule",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "alasan": {
+          "name": "alasan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "status_pengajuan_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "pengajuan_booking_idbooking_booking_idbooking_fk": {
+          "name": "pengajuan_booking_idbooking_booking_idbooking_fk",
+          "tableFrom": "pengajuan_booking",
+          "tableTo": "booking",
+          "columnsFrom": [
+            "idbooking"
+          ],
+          "columnsTo": [
+            "idbooking"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.roles": {
+      "name": "roles",
+      "schema": "",
+      "columns": {
+        "idroles": {
+          "name": "idroles",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "roles": {
+          "name": "roles",
+          "type": "role_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "permission": {
+          "name": "permission",
+          "type": "permission_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.voucher": {
+      "name": "voucher",
+      "schema": "",
+      "columns": {
+        "idvoucher": {
+          "name": "idvoucher",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "idkucing": {
+          "name": "idkucing",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kode_voucher": {
+          "name": "kode_voucher",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "status_voucher_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'unused'"
+        },
+        "tipe_diskon": {
+          "name": "tipe_diskon",
+          "type": "tipe_diskon_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nilai_diskon": {
+          "name": "nilai_diskon",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "voucher_idkucing_kucing_idkucing_fk": {
+          "name": "voucher_idkucing_kucing_idkucing_fk",
+          "tableFrom": "voucher",
+          "tableTo": "kucing",
+          "columnsFrom": [
+            "idkucing"
+          ],
+          "columnsTo": [
+            "idkucing"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "voucher_kode_voucher_unique": {
+          "name": "voucher_kode_voucher_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "kode_voucher"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.jenis_grooming_type": {
+      "name": "jenis_grooming_type",
+      "schema": "public",
+      "values": [
+        "daily",
+        "kutu",
+        "jamur",
+        "full"
+      ]
+    },
+    "public.jenis_pengajuan_type": {
+      "name": "jenis_pengajuan_type",
+      "schema": "public",
+      "values": [
+        "pembatalan",
+        "reschedule"
+      ]
+    },
+    "public.kategori_kucing_type": {
+      "name": "kategori_kucing_type",
+      "schema": "public",
+      "values": [
+        "kitten",
+        "adult"
+      ]
+    },
+    "public.kategori_umur_type": {
+      "name": "kategori_umur_type",
+      "schema": "public",
+      "values": [
+        "Kitten",
+        "Adult"
+      ]
+    },
+    "public.metode_pembayaran_type": {
+      "name": "metode_pembayaran_type",
+      "schema": "public",
+      "values": [
+        "QRIS",
+        "COD"
+      ]
+    },
+    "public.permission_type": {
+      "name": "permission_type",
+      "schema": "public",
+      "values": [
+        "All",
+        "scheduling",
+        "book",
+        "payment"
+      ]
+    },
+    "public.role_type": {
+      "name": "role_type",
+      "schema": "public",
+      "values": [
+        "admin",
+        "staff"
+      ]
+    },
+    "public.status_booking_type": {
+      "name": "status_booking_type",
+      "schema": "public",
+      "values": [
+        "scheduled",
+        "canceled"
+      ]
+    },
+    "public.status_pembayaran_type": {
+      "name": "status_pembayaran_type",
+      "schema": "public",
+      "values": [
+        "Paid",
+        "unpaid"
+      ]
+    },
+    "public.status_pengajuan_type": {
+      "name": "status_pengajuan_type",
+      "schema": "public",
+      "values": [
+        "pending",
+        "disetujui",
+        "ditolak"
+      ]
+    },
+    "public.status_voucher_type": {
+      "name": "status_voucher_type",
+      "schema": "public",
+      "values": [
+        "used",
+        "unused"
+      ]
+    },
+    "public.tipe_diskon_type": {
+      "name": "tipe_diskon_type",
+      "schema": "public",
+      "values": [
+        "persen",
+        "nominal"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

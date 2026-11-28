@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import type { AppointmentPayload } from "@/app/lib/appointment/types"
 import { formatLongDate } from "../jadwal/calendar/utils"
 import {
     CatForm,
@@ -11,13 +12,21 @@ import {
 } from "../formK/listServices"
 import { RingkasanJastip, formatRupiah } from "../jastip/_components/listBarang"
 import { capitalizeEachWord } from "../format"
-import VoucherInput, { hitungDiskonVoucher, rincianDiskonVoucher } from "./voucher"
+import VoucherInput, {
+    hitungDiskonVoucher,
+    rincianDiskonVoucher,
+    statusTampilanVoucher,
+} from "./voucher"
+import { useValidasiVoucher } from "./useValidasiVoucher"
 
 interface ConfirmAkhirProps {
     selectedDate: string | null
     customer: CustomerForm
     cats: CatForm[]
     jastip: RingkasanJastip | null
+    onConfirm: (payload: AppointmentPayload) => Promise<void>
+    isSubmitting?: boolean
+    error?: string | null
 }
 
 function InfoRow({ label, value }: { label: string, value: string }) {
@@ -34,8 +43,12 @@ export default function ConfirmAkhir({
     customer,
     cats,
     jastip,
+    onConfirm,
+    isSubmitting = false,
+    error = null,
 }: ConfirmAkhirProps) {
     const [vouchers, setVouchers] = useState<string[]>([""])
+    const validasiVoucher = useValidasiVoucher(vouchers)
 
     const catRows = cats.map((cat, index) => {
         const service = SERVICES.find((item) => item.id === cat.selectedServiceId)
@@ -56,11 +69,49 @@ export default function ConfirmAkhir({
     const jastipItems = jastip?.pesanan ?? []
     const jastipTotal = jastip?.totalHarga ?? 0
     const subtotal = groomingTotal + jastipTotal
-    const rincianDiskon = rincianDiskonVoucher(vouchers, subtotal)
-    const totalDiskon = hitungDiskonVoucher(vouchers, subtotal)
+    const statusVoucher = statusTampilanVoucher(vouchers, validasiVoucher)
+    const rincianDiskon = rincianDiskonVoucher(vouchers, subtotal, validasiVoucher.hasil)
+    const totalDiskon = hitungDiskonVoucher(vouchers, subtotal, validasiVoucher.hasil)
     const totalPembayaran = subtotal - totalDiskon
+    const voucherBelumValid =
+        statusVoucher.some((status) =>
+            status === "mengecek" ||
+            status === "tidak-valid" ||
+            status === "digunakan" ||
+            status === "duplikat" ||
+            status === "gagal"
+        )
 
-    // 
+    const handleBuatQris = async () => {
+        if (!selectedDate || cats.length === 0 || isSubmitting) return
+
+        const payload: AppointmentPayload = {
+            customer: {
+                name: customer.name,
+                phone: customer.phone,
+                alamat: customer.alamat,
+            },
+            cats: cats.map((cat) => ({
+                name: cat.name,
+                ras: cat.ras,
+                age: cat.age,
+                gender: cat.gender,
+                selectedServiceId: cat.selectedServiceId,
+            })),
+            date: selectedDate,
+            jastip: jastip
+                ? {
+                    pesanan: jastip.pesanan.map((item) => ({
+                        id: item.id,
+                        jumlah: item.jumlah,
+                    })),
+                }
+                : null,
+            vouchers,
+        }
+
+        await onConfirm(payload)
+    }
 
     return (
         <div className="flex flex-col px-6 py-8">
@@ -148,7 +199,13 @@ export default function ConfirmAkhir({
                 <hr className="border-[0.5px] border-[#E4E5DA]" />
 
                 {/* Voucher Diskon */}
-                <VoucherInput values={vouchers} onChange={setVouchers} subtotal={subtotal} />
+                <VoucherInput
+                    values={vouchers}
+                    onChange={setVouchers}
+                    subtotal={subtotal}
+                    statuses={statusVoucher}
+                    hasil={validasiVoucher.hasil}
+                />
 
                 <hr className="border-[0.5px] border-[#E4E5DA]" />
 
@@ -201,11 +258,18 @@ export default function ConfirmAkhir({
                 </div>
 
                 {/* Button */}
+                {error && (
+                    <p className="rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 font-dmsans text-[12px] text-red-700">
+                        {error}
+                    </p>
+                )}
                 <button
                     type="button"
-                    className="h-[50] rounded-full bg-green-800 font-dmsans text-white hover:bg-green-900"
+                    onClick={() => { void handleBuatQris() }}
+                    disabled={isSubmitting || voucherBelumValid || !selectedDate || cats.length === 0}
+                    className="h-[50] rounded-full bg-green-800 font-dmsans text-white hover:bg-green-900 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
                 >
-                    Buat QRIS Sekarang
+                    {isSubmitting ? "Menyimpan data..." : "Buat QRIS Sekarang"}
                 </button>
             </div>
         </div>

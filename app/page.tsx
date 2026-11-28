@@ -1,19 +1,13 @@
-import {Banner} from "@/app/components/banner"
 
+import Top from "./components/home/top"
+import Porto from "./components/home/portfo"
+import UserTestim from "./components/home/userTestim"
 export default function Home() {
-    return (
-        <div className="flex flex-col w-full bg-[#E4E5DA]">
-            <Banner></Banner>
-            <div className="w-full h-[889] pt-10 px-6">
-                <div className="text-[46px] leading-15 font-fraunces">
-                    <p className="text-gray-700">
-                        Bulu lembut. <br></br>Hati tenang.
-                    </p>
-                    <p className="text-green-800">Meong senang.</p>
-                </div>
-                <div className="mt-4"><p className="text-gray-500">Bukan sekadar mandi. Ini waktu istimewa si meong, dengan perawatan lembut dan penuh perhatian.</p></div>
-            </div>
-
+    return(
+        <div className="flex flex-col bg-[#E4E5DA]">
+            <Top/>
+            <Porto/>
+            <UserTestim/>
         </div>
-    );
+    )
 }
