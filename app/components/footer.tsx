@@ -1,9 +1,24 @@
+import Image from "next/image"
 export function Footer() {
     return (
-        <div className="w-full h-[770] bg-gray-950 px-[20] pt-[36]">
+        <div className="flex flex-col w-full pb-[120] bg-gray-950 px-[20] pt-[36]">
             <div className="">
                 <p className="text-4xl">NekGroo</p>
-                <p className="text-amber-50 mt-4">Rumah rawat si meong. Perawatan hangat untuk anggota keluarga berbulu.</p>
+                <p className="text-amber-50">Rumah rawat si meong. Perawatan hangat untuk anggota keluarga berbulu.</p>
+            </div>
+            <div className="mt-[40]">
+                <div className="flex gap-2 items-center">
+                    <Image src="/social/insta.svg" alt="insta" width={20} height={20} className="brightness-0 invert"/>
+                    <span>@nekgroo_yk</span>
+                </div>
+                <div className="flex gap-2 items-center">
+                    <Image src="/social/email.svg" alt="insta" width={20} height={20} className="brightness-0 invert"/>
+                    <span>nekgrooming@gmail.com</span>
+                </div>
+                <div className="flex gap-2 items-center">
+                    <Image src="/social/wa.svg" alt="insta" width={20} height={20} className="brightness-0 invert"/>
+                    <span>+62 800-233-2389</span>
+                </div>
             </div>
         </div>
     )

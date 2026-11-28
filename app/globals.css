@@ -26,3 +26,55 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.user-testim-viewport {
+  width: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 8%,
+    #000 92%,
+    transparent
+  );
+}
+
+.user-testim-track {
+  display: flex;
+  width: max-content;
+  animation: user-testim-slide 35s linear infinite;
+  will-change: transform;
+}
+
+/* .user-testim-track:hover,
+.user-testim-track:focus-within {
+  animation-play-state: paused;
+} */
+
+@keyframes user-testim-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-testim-viewport {
+    overflow-x: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .user-testim-track {
+    animation: none;
+  }
+}

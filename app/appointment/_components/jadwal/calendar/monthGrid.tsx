@@ -5,6 +5,7 @@ import {
     formatLongDate,
     getDayState,
     getMonthLabel,
+    type BookedByDate,
     type MonthRef,
 } from "./utils"
 
@@ -12,11 +13,18 @@ interface MonthGridProps {
     monthRef: MonthRef
     today: Date
     value: string | null
+    bookedByDate: BookedByDate
     onChange: (date: string) => void
 }
 
 // Grid satu bulan: judul bulan + label hari + sel tanggal.
-export default function MonthGrid({ monthRef, today, value, onChange }: MonthGridProps) {
+export default function MonthGrid({
+    monthRef,
+    today,
+    value,
+    bookedByDate,
+    onChange,
+}: MonthGridProps) {
     const { year, month } = monthRef
     const cells = buildMonthCells(year, month)
 
@@ -46,7 +54,14 @@ export default function MonthGrid({ monthRef, today, value, onChange }: MonthGri
                         return <div key={`empty-${index}`} />
                     }
 
-                    const state = getDayState({ year, month, day, today, value })
+                    const state = getDayState({
+                        year,
+                        month,
+                        day,
+                        today,
+                        value,
+                        bookedByDate,
+                    })
                     const ariaLabel = `${formatLongDate(state.iso)}${
                         state.isFull ? " - penuh" : ""
                     }`

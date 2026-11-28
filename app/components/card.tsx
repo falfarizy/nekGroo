@@ -1,8 +1,8 @@
 interface CardProps {
-    id: String;
-    jenis: String;
-    harga: String;
-    layanan: String[];
+    id: string;
+    jenis: string;
+    harga: string;
+    layanan: string[];
     isSelected?: boolean;
     onSelect?: () => void
 }
