@@ -1,16 +1,58 @@
 "use client"
 
+import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { CheckCircle2, Receipt, XCircle } from "lucide-react"
 
 import { formatRupiah } from "@/app/admin/dashboard/booking/_components/format"
 import type { BookingTerbaruItem } from "@/app/admin/dashboard/booking/_components/types"
 
 export default function PaymentSummary({
-  payment
+  payment,
+  bookingStatus
 }: {
   payment: NonNullable<BookingTerbaruItem["pembayaran"]>
+  bookingStatus: BookingTerbaruItem["status"]
 }) {
-  const isPaid = payment.status === "Paid"
+  const router = useRouter()
+  const [paymentStatus, setPaymentStatus] = useState(payment.status)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
+
+  const isPaid = paymentStatus === "Paid"
+  const canMarkPaid = !isPaid && bookingStatus === "scheduled"
+
+  async function handleMarkPaid() {
+    setBusy(true)
+    setError("")
+
+    try {
+      if (
+        payment.batasPembayaran &&
+        new Date(payment.batasPembayaran).getTime() < Date.now()
+      ) {
+        throw new Error("Batas pembayaran sudah terlewat")
+      }
+
+      const response = await fetch("/api/admin/pembayaran", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idPembayaran: payment.idPembayaran })
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || "Gagal menandai pembayaran")
+      }
+
+      setPaymentStatus("Paid")
+      router.refresh()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal menandai pembayaran")
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <section className="rounded-xl border border-[#EEECE5] p-4">
@@ -45,7 +87,31 @@ export default function PaymentSummary({
             )}
           </span>
         </div>
+        {payment.batasPembayaran && !isPaid && (
+          <div className="flex justify-between gap-4 text-xs text-gray-400">
+            <span>Batas pembayaran</span>
+            <span>
+              {new Date(payment.batasPembayaran).toLocaleString("id-ID", {
+                timeZone: "Asia/Jakarta"
+              })}
+            </span>
+          </div>
+        )}
       </div>
+
+      {canMarkPaid && (
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-3">
+          {error && <span className="text-xs text-red-600">{error}</span>}
+          <button
+            type="button"
+            onClick={handleMarkPaid}
+            disabled={busy}
+            className="rounded-lg bg-[#214B36] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#183d2a] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {busy ? "Memproses..." : "Tandai lunas"}
+          </button>
+        </div>
+      )}
     </section>
   )
 }

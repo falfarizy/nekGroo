@@ -50,6 +50,7 @@ export const jenisGroomingType = pgEnum("jenis_grooming_type", [
 export const statusBookingType = pgEnum("status_booking_type", [
   "scheduled",
   "canceled",
+  "expired",
 ]);
 
 export const jenisPengajuanType = pgEnum("jenis_pengajuan_type", [
@@ -206,7 +207,11 @@ export const booking = pgTable(
     alasanReschedule: varchar("alasan_reschedule", { length: 255 }),
   },
   (t) => [
-    uniqueIndex("booking_jadwal_slot_unique").on(t.jadwal, t.slot),
+    // Slot hanya di-unique untuk booking aktif. Booking canceled/expired
+    // membebaskan slot tanpa perlu menghapus riwayat.
+    uniqueIndex("booking_jadwal_slot_unique")
+      .on(t.jadwal, t.slot)
+      .where(sql`${t.status} = 'scheduled'`),
     check("booking_slot_check", sql`${t.slot} between 1 and 6`),
   ],
 );
@@ -397,6 +402,13 @@ export const detailVoucher = pgTable("detail_voucher", {
       onDelete: "cascade",
     }),
 
+  // Dipakai saat cleanup: tautan ini menentukan voucher mana yang harus
+  // dikembalikan ke status "unused" ketika booking kedaluwarsa.
+  idBooking: integer("idbooking").references(() => booking.idBooking, {
+    onUpdate: "cascade",
+    onDelete: "set null",
+  }),
+
   idPelanggan: integer("idpelanggan")
     .notNull()
     .references(() => pelanggan.idPelanggan, {
@@ -453,6 +465,9 @@ export const pembayaran = pgTable("pembayaran", {
   status: statusPembayaranType("status").notNull().default("unpaid"),
 
   waktuPembayaran: timestamp("waktu_pembayaran"),
+
+  // Batas lunas. Null untuk data lama supaya tidak ikut ter-cleanup.
+  batasPembayaran: timestamp("batas_pembayaran", { withTimezone: true }),
 });
 
 //penutupan toko

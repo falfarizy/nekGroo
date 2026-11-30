@@ -58,7 +58,10 @@ export default function BookingDetailModal({
           <CatServiceList details={booking.detailBooking} />
           <JastipList items={booking.jastip} />
           {booking.pembayaran && (
-            <PaymentSummary payment={booking.pembayaran} />
+            <PaymentSummary
+              payment={booking.pembayaran}
+              bookingStatus={booking.status}
+            />
           )}
         </div>
 

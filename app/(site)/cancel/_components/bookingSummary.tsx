@@ -8,6 +8,7 @@ interface BookingSummaryProps {
 
 export default function BookingSummary({ booking, onChange }: BookingSummaryProps) {
     const isCanceled = booking.bookingStatus === "canceled"
+    const isExpired = booking.bookingStatus === "expired"
     const lastRequest = booking.lastRequest
 
     return (
@@ -28,10 +29,18 @@ export default function BookingSummary({ booking, onChange }: BookingSummaryProp
                 <span className="font-dmsans text-[12px] text-[#737A70]">Status booking</span>
                 <span
                     className={`font-dmsans text-[13px] font-bold ${
-                        isCanceled ? "text-red-700" : "text-green-800"
+                        isCanceled
+                            ? "text-red-700"
+                            : isExpired
+                                ? "text-amber-700"
+                                : "text-green-800"
                     }`}
                 >
-                    {isCanceled ? "Dibatalkan" : "Terjadwal"}
+                    {isCanceled
+                        ? "Dibatalkan"
+                        : isExpired
+                            ? "Kedaluwarsa"
+                            : "Terjadwal"}
                 </span>
             </div>
             <div className="flex justify-between gap-4">

@@ -8,6 +8,13 @@
       "when": 1795760880132,
       "tag": "0000_bizarre_grandmaster",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796044011539,
+      "tag": "0001_thankful_husk",
+      "breakpoints": true
     }
   ]
 }
