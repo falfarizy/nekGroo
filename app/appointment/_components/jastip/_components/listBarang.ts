@@ -58,7 +58,58 @@ export const DAFTAR_BARANG: Barang[] = [
         harga: 55000,
         gambar: "/images/jastip/vitamin.svg",
     },
+    {
+        id: "makanan-senior",
+        nama: "Makanan Kucing Senior 1 kg",
+        kategori: "Makanan",
+        stok: 9,
+        harga: 110000,
+        gambar: "/images/jastip/makanan-premium.svg",
+    },
+    {
+        id: "pasir-lavender",
+        nama: "Pasir Kucing Lavender 10 Liter",
+        kategori: "Pasir",
+        stok: 7,
+        harga: 85000,
+        gambar: "/images/jastip/pasir-kucing.svg",
+    },
+    {
+        id: "kaleng-tuna",
+        nama: "Makanan Kaleng Tuna",
+        kategori: "Makanan",
+        stok: 30,
+        harga: 22000,
+        gambar: "/images/jastip/kaleng-basah.svg",
+    },
+    {
+        id: "mainan-mouse",
+        nama: "Mainan Kucing Mouse",
+        kategori: "Mainan",
+        stok: 18,
+        harga: 28000,
+        gambar: "/images/jastip/mainan.svg",
+    },
+    {
+        id: "sikat-gigi",
+        nama: "Sikat Gigi Kucing",
+        kategori: "Perawatan",
+        stok: 14,
+        harga: 25000,
+        gambar: "/images/jastip/sisir-bulu.svg",
+    },
+    {
+        id: "vitamin-bulu",
+        nama: "Vitamin Bulu Kucing",
+        kategori: "Kesehatan",
+        stok: 11,
+        harga: 60000,
+        gambar: "/images/jastip/vitamin.svg",
+    },
 ]
+
+// Jumlah barang yang ditampilkan per halaman katalog.
+export const BARANG_PER_HALAMAN = 6
 
 // "Semua" selalu tersedia, sisanya diambil dari data barang.
 export const KATEGORI_BARANG: string[] = [

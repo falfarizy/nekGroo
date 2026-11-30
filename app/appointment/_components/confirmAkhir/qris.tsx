@@ -11,7 +11,7 @@ interface QrisProps {
 export default function Qris({ result, onBack }: QrisProps) {
     return (
         <div className="flex flex-col px-6 py-8">
-            <div className="flex flex-col gap-6 rounded-[18px] bg-white px-6 py-8">
+            <div className="flex flex-col gap-6 rounded-[18px] bg-white px-6 py-8 max-w-[550] mx-auto">
                 <div className="flex flex-col gap-2">
                     <h1 className="font-fraunces text-[30px] text-[#233D31]">Pembayaran QRIS</h1>
                     <p className="font-dmsans text-[14px] leading-6 text-[#737A70]">
@@ -38,16 +38,6 @@ export default function Qris({ result, onBack }: QrisProps) {
                         <span className="font-dmsans text-[13px] text-[#233D31]">{result.idPembayaran}</span>
                     </div>
                 </div>
-
-                {/* {onBack && (
-                    <button
-                        type="button"
-                        onClick={onBack}
-                        className="h-[50] rounded-full bg-green-800 font-dmsans text-white hover:bg-green-900"
-                    >
-                        Kembali ke Konfirmasi
-                    </button>
-                )} */}
             </div>
         </div>
     )

@@ -37,7 +37,7 @@ export default function Card({
                 if (!isBlocked) onToggleSelect(id)
             }} 
             aria-disabled={isBlocked}
-            className={`flex flex-col justify-between h-[368] rounded-[18] px-6 py-8 text-black border-2 ${isSelected ? "border-green-800 bg-[#EDF3E8]" : "border-gray-300 bg-white"} ${isBlocked ? "cursor-not-allowed opacity-60" : ""}`}>
+            className={`flex flex-col justify-between h-[368] w-[350] rounded-[18] px-6 py-8 text-black border-2 ${isSelected ? "border-green-800 bg-[#EDF3E8]" : "border-gray-300 bg-white"} ${isBlocked ? "cursor-not-allowed opacity-60" : ""}`}>
             <h1 className="text-[25px] text-black font-fraunces">{paket}</h1>
             <div className="flex flex-col gap-1">
                 <span className="text-[13px] font-dmsans text-gray-500">Adult</span>

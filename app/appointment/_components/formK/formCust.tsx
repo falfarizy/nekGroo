@@ -16,7 +16,7 @@ export default function FormCust({formData, onChange}:FormCustProps) {
     }
 
     return (
-        <div className="bg-white p-[20] rounded-[15px] border-2 border-gray-200 flex flex-col">
+        <div className="bg-white p-[20] rounded-[15px] border-2 border-gray-200 flex flex-col w-[550] h-fit">
             <InputForm
                 type="text" 
                 id="name" 

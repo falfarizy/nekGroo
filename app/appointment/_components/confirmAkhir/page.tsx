@@ -68,11 +68,12 @@ export default function ConfirmAkhir({
     const groomingTotal = catRows.reduce((acc, row) => acc + row.price, 0)
     const jastipItems = jastip?.pesanan ?? []
     const jastipTotal = jastip?.totalHarga ?? 0
+    const ongkir = 5000
     const subtotal = groomingTotal + jastipTotal
     const statusVoucher = statusTampilanVoucher(vouchers, validasiVoucher)
     const rincianDiskon = rincianDiskonVoucher(vouchers, subtotal, validasiVoucher.hasil)
     const totalDiskon = hitungDiskonVoucher(vouchers, subtotal, validasiVoucher.hasil)
-    const totalPembayaran = subtotal - totalDiskon
+    const totalPembayaran = subtotal - totalDiskon + ongkir
     const voucherBelumValid =
         statusVoucher.some((status) =>
             status === "mengecek" ||
@@ -115,7 +116,7 @@ export default function ConfirmAkhir({
 
     return (
         <div className="flex flex-col px-6 py-8">
-            <div className="flex flex-col gap-6 rounded-[18px] bg-white px-6 py-8">
+            <div className="flex flex-col gap-6 rounded-[18px] bg-white px-6 py-8 max-w-[550] mx-auto">
                 <div className="flex flex-col gap-2">
                     <h1 className="font-fraunces text-[30px] text-[#233D31]">Konfirmasi Appointment</h1>
                     <p className="font-dmsans text-[14px] leading-6 text-[#737A70]">
@@ -223,6 +224,10 @@ export default function ConfirmAkhir({
                             Jasa titip ({jastip?.totalBarang ?? 0} barang)
                         </span>
                         <span className="font-dmsans text-[13px] text-[#233D31]">{formatRupiah(jastipTotal)}</span>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                        <span className="font-dmsans text-[12px] text-[#737A70]">Ongkir</span>
+                        <span className="font-dmsans text-[13px] text-[#233D31]">{formatRupiah(ongkir)}</span>
                     </div>
                     <div className="flex justify-between gap-3">
                         <span className="font-dmsans text-[12px] font-bold text-[#233D31]">Subtotal</span>

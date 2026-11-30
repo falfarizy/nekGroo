@@ -255,22 +255,25 @@ export default function Appointment() {
                             Pilih tanggal kedatangan si meong. Tanggal yang sudah penuh tidak dapat dipilih.
                         </p>
                     </div>
+                    <div className="flex justify-center">
+                        <Schedule
+                            value={selectedDate}
+                            bookedByDate={bookedByDate}
+                            error={slotError}
+                            onRetry={() => { void loadAppointmentSlots(true) }}
+                            onChange={handleDateChange}
+                        />
+                    </div>
 
-                    <Schedule
-                        value={selectedDate}
-                        bookedByDate={bookedByDate}
-                        error={slotError}
-                        onRetry={() => { void loadAppointmentSlots(true) }}
-                        onChange={handleDateChange}
-                    />
-
-                    <button
-                        onClick={() => {setPage(2) }}
-                        disabled={!selectedDate || !bookedByDate}
-                        className="bg-green-800 hover:bg-green-900 h-[50] rounded-[20px] disabled:bg-gray-400 disabled:cursor-not-allowed disabled:hover:bg-gray-400"
-                    >
-                        Konfirmasi Jadwal
-                    </button>
+                    <div className="flex w-full lg:justify-end">
+                        <button
+                            onClick={() => {setPage(2) }}
+                            disabled={!selectedDate || !bookedByDate}
+                            className="bg-green-800 hover:bg-green-900 h-[50] lg:w-[350] w-full rounded-[20px] disabled:bg-gray-400 disabled:cursor-not-allowed disabled:hover:bg-gray-400"
+                        >
+                            Lanjut
+                        </button>
+                    </div>
                 </div>
             )}
 
@@ -297,9 +300,21 @@ export default function Appointment() {
                         onQuantityChange={handleQuantityChange}
                         onToggleSelect={handleToggleSelect}
                     />
-                    <button onClick={handleNextToPageTwo} className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900" >
-                        Next Page
-                    </button>
+                    <div className="flex justify-between lg:justify-end gap-2">
+                        <button
+                            onClick={() => setPage(1)}
+                            className="border-2 border-green-800 rounded-[20px] h-[50] hover:bg-green-800 text-green-800 hover:text-gray-400 w-1/2 lg:w-[200]"
+                        >
+                            Kembali
+                        </button>
+                        <button
+                            onClick={handleNextToPageTwo}
+                            disabled={selectedServiceList.length === 0}
+                            className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:hover:bg-gray-400 w-1/2 lg:w-[200]"
+                        >
+                            Lanjut
+                        </button>
+                    </div>
                 </div>
             )}
 
@@ -309,47 +324,49 @@ export default function Appointment() {
                 <div className="h-fit px-6 py-8 bg-[#E4E5DA] flex flex-col gap-6">
                     <h1 className="text-black font-fraunces text-[30px] text-center">Tentang Si Meong</h1>
                     <form onSubmit={handleFinalSubmit} className="flex flex-col gap-6">
-                        {formList.map((formData, index) => {
-                            // Sebuah layanan boleh dipakai beberapa form,
-                            // sebanyak jumlah (quantity) yang dipilih di halaman 1.
-                            const availableOptionsForThisForm = selectedServiceList.filter((s) => {
-                                const usedByOthers = formList.filter(
-                                    (f, idx) => idx !== index && f.selectedServiceId === s.id
-                                ).length
-                                const quota = quantity[s.id] || 0
-                                return usedByOthers < quota || s.id === formData.selectedServiceId
-                            })
-                            
+                        <div className="w-full grid mx-auto gap-6 md:grid-cols-2 lg:grid-cols-4">
+                            {formList.map((formData, index) => {
+                                // Sebuah layanan boleh dipakai beberapa form,
+                                // sebanyak jumlah (quantity) yang dipilih di halaman 1.
+                                const availableOptionsForThisForm = selectedServiceList.filter((s) => {
+                                    const usedByOthers = formList.filter(
+                                        (f, idx) => idx !== index && f.selectedServiceId === s.id
+                                    ).length
+                                    const quota = quantity[s.id] || 0
+                                    return usedByOthers < quota || s.id === formData.selectedServiceId
+                                })
+                                
 
-                            return (
-                                <Form
-                                    key={index}
-                                    formIndex={index}
-                                    formData={formData}
-                                    availableOption={availableOptionsForThisForm}
-                                    onChange={handleFormChange}
-                                />
-                            );
-                        })}
+                                return (
+                                    <Form
+                                        key={index}
+                                        formIndex={index}
+                                        formData={formData}
+                                        availableOption={availableOptionsForThisForm}
+                                        onChange={handleFormChange}
+                                    />
+                                );
+                            })}
+                        </div>
                         <label htmlFor="agree" className="text-gray-800 text-[11px] flex items-start gap-2">
                             <input type="checkbox" id="agree" checked={isAgreed} onChange={(e) => setIsAgreed(e.target.checked)} className="mt-0.5" required/>Saya memastikan bahwa kucing sedang tidak dalam kondisi hamil, tidak sedang sakit, dan tidak galak
                         </label>
-                        {/* {!isAllFormsComplete && (
-                            <p className="text-[12px] text-red-600 text-center">
-                                Lengkapi semua data kucing terlebih dahulu sebelum mengirim.
-                            </p>
-                        )} */}
-                        <button
-                            type="submit"
-                            disabled={!isAllFormsComplete || !isAgreed}
-                            className="bg-green-800 hover:bg-green-900 h-[50] rounded-[20px] disabled:bg-gray-400 disabled:cursor-not-allowed disabled:hover:bg-gray-400"
-                        >
-                            Kirim Data
-                        </button>
+                        <div className="flex justify-between lg:justify-end gap-2">
+                            <button
+                            onClick={() => setPage(2)}
+                            className="border-2 border-green-800 rounded-[20px] h-[50] hover:bg-green-800 text-green-800 hover:text-gray-400 w-1/2 lg:w-[200]"
+                            >
+                            Kembali
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={!isAllFormsComplete || !isAgreed}
+                                className="bg-green-800 hover:bg-green-900 h-[50] rounded-[20px] disabled:bg-gray-400 disabled:cursor-not-allowed disabled:hover:bg-gray-400 w-1/2 lg:w-[200]"
+                            >
+                                Lanjut
+                            </button>
+                        </div>
                     </form>
-                    <button onClick={() => setPage(2)} className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900">
-                        Previous
-                    </button>
                 </div>
             )}
 
@@ -357,20 +374,29 @@ export default function Appointment() {
             {page == 4 &&
             (
                 <div className="flex flex-col px-6 py-8 gap-4">
+                    <h1 className="font-fraunces text-[30px] text-black text-center">Tentang Customer</h1>
                     <form action=""
-                        className="">
+                        className="flex justify-center w-full">
                         <FormCust
                             formData={customer}
                             onChange={handleCustomerChange}
                         />
                     </form>
-                    <button
-                        onClick={() => setPage(5)}
-                        disabled={!isFormCustomerCompleted}
-                        className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:hover:bg-gray-400"
-                    >
-                        Next
-                    </button>
+                    <div className="flex justify-between lg:justify-end gap-2">
+                        <button
+                            onClick={() => setPage(3)}
+                            className="border-2 border-green-800 rounded-[20px] h-[50] hover:bg-green-800 text-green-800 hover:text-gray-400 w-1/2 lg:w-[200]"
+                        >
+                            Kembali
+                        </button>
+                        <button
+                            onClick={() => setPage(5)}
+                            disabled={!isFormCustomerCompleted}
+                            className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:hover:bg-gray-400 w-1/2 lg:w-[200]"
+                        >
+                            Lanjut
+                        </button>
+                    </div>
                 </div>
             )}
 
@@ -382,18 +408,18 @@ export default function Appointment() {
                         onQuantityChange={handleJastipQuantityChange}
                         onToggleSelect={handleJastipToggle}
                     />
-                    <div className="flex flex-col gap-3 px-6 pb-8">
+                    <div className="flex justify-between lg:justify-end gap-2 px-6 pb-8">
                         <button
-                            onClick={() => setPage(6)}
-                            className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900"
+                        onClick={() => setPage(4)}
+                        className="border-2 border-green-800 rounded-[20px] h-[50] hover:bg-green-800 text-green-800 hover:text-gray-400 w-1/2 lg:w-[200]"
                         >
-                            Lanjut Konfirmasi
+                        Kembali
                         </button>
                         <button
-                            onClick={() => setPage(4)}
-                            className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900"
+                            onClick={() => setPage(6)}
+                            className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900 w-1/2 lg:w-[200]"
                         >
-                            Previous
+                            Lanjut
                         </button>
                     </div>
                 </>
@@ -420,13 +446,13 @@ export default function Appointment() {
                             isSubmitting={isSubmitting}
                             error={submitError}
                         />
-                        <div className="px-6 pb-44">
+                        <div className="flex justify-center px-6 pb-8">
                             <button
                                 onClick={() => setPage(5)}
                                 disabled={isSubmitting}
-                                className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
+                                className="border-2 border-green-800 rounded-[20px] h-[50] w-[400] hover:bg-green-800 hover:text-gray-400 text-green-800 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
                             >
-                                Previous
+                                Kembali
                             </button>
                         </div>
                     </>

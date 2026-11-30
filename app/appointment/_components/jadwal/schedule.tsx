@@ -83,7 +83,7 @@ export default function Schedule({
     const months = getVisibleMonths(today)
 
     return (
-        <div className="bg-white rounded-[15px] border-2 border-gray-200 p-[20] flex flex-col gap-4 overflow-hidden">
+        <div className="bg-white rounded-[15px] border-2 border-gray-200 p-[20] flex flex-col gap-4 overflow-hidden max-w-[550]">
             <p className="font-dmsans text-[11px] text-gray-500">
                 Booking paling lambat H-1 — tanggal hari ini tidak dapat dipilih.
             </p>

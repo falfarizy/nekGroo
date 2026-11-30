@@ -42,7 +42,7 @@ export default function Form({
     }))
 
     return (
-        <div className="bg-white p-[20] rounded-[15px] border-2 border-gray-200 flex flex-col">
+        <div className="bg-white p-[20] rounded-[15px] border-2 border-gray-200 flex flex-col max-w-[500]">
             <h1 className="text-black font-fraunces text-[25px]">Meong {formIndex+1}</h1>
             <InputForm 
                 type="text" 

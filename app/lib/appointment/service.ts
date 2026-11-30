@@ -15,6 +15,11 @@ import {
     voucher,
 } from "@/app/db/schema";
 import {
+    addDaysToIso,
+    isValidIsoDate,
+    todayInJakarta,
+} from "@/app/lib/booking/date";
+import {
     mapServiceIdToGrooming,
     type GroomingJenis,
     type KategoriKucing,
@@ -29,7 +34,6 @@ import type {
 } from "./types";
 
 const MAX_SLOT_PER_DAY = 6;
-const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 export class AppointmentError extends Error {
     constructor(
@@ -178,40 +182,6 @@ function parseVouchers(value: unknown): string[] {
     });
 
     return [...new Set(codes.filter((code): code is string => Boolean(code)))];
-}
-
-function isValidIsoDate(value: string): boolean {
-    if (!ISO_DATE_REGEX.test(value)) return false;
-
-    const [year, month, day] = value.split("-").map(Number);
-    const parsed = new Date(Date.UTC(year, month - 1, day));
-
-    return (
-        parsed.getUTCFullYear() === year &&
-        parsed.getUTCMonth() === month - 1 &&
-        parsed.getUTCDate() === day
-    );
-}
-
-function todayInJakarta(): string {
-    const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "Asia/Jakarta",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).formatToParts(new Date());
-
-    const part = (type: string) =>
-        parts.find((item) => item.type === type)?.value ?? "";
-
-    return `${part("year")}-${part("month")}-${part("day")}`;
-}
-
-function addDaysToIso(value: string, days: number): string {
-    const [year, month, day] = value.split("-").map(Number);
-    const date = new Date(Date.UTC(year, month - 1, day));
-    date.setUTCDate(date.getUTCDate() + days);
-    return date.toISOString().slice(0, 10);
 }
 
 function parseDate(value: unknown): string {
@@ -582,7 +552,8 @@ export async function createAppointment(input: unknown): Promise<AppointmentResu
                 );
             }
 
-            const totalPembayaran = subtotal - totalDiskon;
+            const ongkir = 5000;
+            const totalPembayaran = subtotal - totalDiskon + ongkir;
 
             const [paymentRow] = await tx
                 .insert(pembayaran)

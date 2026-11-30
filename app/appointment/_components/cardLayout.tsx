@@ -13,7 +13,7 @@ interface CardsLayoutProps {
 
 export default function CardsLayout({quantities, canAdd, onQuantityChange, onToggleSelect}:CardsLayoutProps) {
     return (
-        <div className="flex flex-col gap-6">
+        <div className="grid mx-auto lg:grid-cols-4 md:grid-cols-2 gap-4">
             {SERVICES.map((items) => (
                 <Card 
                     key={items.id}

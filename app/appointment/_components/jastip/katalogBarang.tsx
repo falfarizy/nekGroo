@@ -5,6 +5,7 @@ import Image from "next/image"
 import MinusIcon from "@/app/components/icons/minusIcon"
 import PlusIcon from "@/app/components/icons/plusIcon"
 import {
+    BARANG_PER_HALAMAN,
     DAFTAR_BARANG,
     KATEGORI_BARANG,
     formatRupiah,
@@ -22,11 +23,24 @@ export default function KatalogBarang({
     onToggleSelect,
 }: KatalogBarangProps) {
     const [kategoriAktif, setKategoriAktif] = useState("Semua")
+    const [halamanAktif, setHalamanAktif] = useState(1)
 
     const daftarBarang =
         kategoriAktif === "Semua"
             ? DAFTAR_BARANG
             : DAFTAR_BARANG.filter((barang) => barang.kategori === kategoriAktif)
+
+    const totalHalaman = Math.max(1, Math.ceil(daftarBarang.length / BARANG_PER_HALAMAN))
+    const halamanSaatIni = Math.min(halamanAktif, totalHalaman)
+    const barangHalamanIni = daftarBarang.slice(
+        (halamanSaatIni - 1) * BARANG_PER_HALAMAN,
+        halamanSaatIni * BARANG_PER_HALAMAN
+    )
+
+    const gantiKategori = (kategori: string) => {
+        setKategoriAktif(kategori)
+        setHalamanAktif(1)
+    }
 
     return (
         <div className="flex flex-col gap-4">
@@ -42,7 +56,7 @@ export default function KatalogBarang({
                         <button
                             key={kategori}
                             type="button"
-                            onClick={() => setKategoriAktif(kategori)}
+                            onClick={() => gantiKategori(kategori)}
                             aria-pressed={isActive}
                             className={`rounded-full border px-4 py-2 font-dmsans text-[12px] transition ${
                                 isActive
@@ -56,8 +70,8 @@ export default function KatalogBarang({
                 })}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                {daftarBarang.map((barang) => {
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+                {barangHalamanIni.map((barang) => {
                     const jumlah = quantities[barang.id] || 0
                     const isSelected = jumlah > 0
                     const isHabis = barang.stok === 0
@@ -139,6 +153,33 @@ export default function KatalogBarang({
                     )
                 })}
             </div>
+
+            <nav
+                aria-label="Navigasi halaman katalog barang"
+                className="flex items-center justify-between gap-3"
+            >
+                <button
+                    type="button"
+                    onClick={() => setHalamanAktif((halaman) => Math.max(1, halaman - 1))}
+                    disabled={halamanSaatIni === 1}
+                    className="rounded-full border border-green-800 px-4 py-2 font-dmsans text-[12px] text-green-800 transition hover:bg-green-800 hover:text-white disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:hover:bg-gray-100 disabled:hover:text-gray-400"
+                >
+                    Sebelumnya
+                </button>
+                <p aria-live="polite" className="font-dmsans text-[12px] text-[#737A70]">
+                    Halaman {halamanSaatIni} dari {totalHalaman}
+                </p>
+                <button
+                    type="button"
+                    onClick={() =>
+                        setHalamanAktif((halaman) => Math.min(totalHalaman, halaman + 1))
+                    }
+                    disabled={halamanSaatIni === totalHalaman}
+                    className="rounded-full border border-green-800 px-4 py-2 font-dmsans text-[12px] text-green-800 transition hover:bg-green-800 hover:text-white disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:hover:bg-gray-100 disabled:hover:text-gray-400"
+                >
+                    Berikutnya
+                </button>
+            </nav>
         </div>
     )
 }
