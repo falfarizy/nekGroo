@@ -2,13 +2,15 @@
 import { SignJWT, jwtVerify } from "jose"
 import { cookies } from "next/headers"
 
-const JWT_SECRET = process.env.JWT_SECRET
+function getSecret() {
+  const jwtSecret = process.env.JWT_SECRET
 
-if (!JWT_SECRET || JWT_SECRET.length < 32) {
-  throw new Error("JWT_SECRET harus tersedia dan minimal 32 karakter")
+  if (!jwtSecret || jwtSecret.length < 32) {
+    throw new Error("JWT_SECRET harus tersedia dan minimal 32 karakter")
+  }
+
+  return new TextEncoder().encode(jwtSecret)
 }
-
-const secret = new TextEncoder().encode(JWT_SECRET)
 
 const COOKIE_NAME = "nek-groo-admin"
 
@@ -20,7 +22,7 @@ export async function createSession(adminId: number) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("8h")
-    .sign(secret)
+    .sign(getSecret())
 
   const cookieStore = await cookies()
 
@@ -40,7 +42,7 @@ export async function getSession() {
   if (!token) return null
 
   try {
-    const { payload } = await jwtVerify(token, secret, {
+    const { payload } = await jwtVerify(token, getSecret(), {
       algorithms: ["HS256"]
     })
 

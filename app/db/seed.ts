@@ -2,6 +2,7 @@
 import { config } from "dotenv"
 import { resolve } from "path"
 import bcrypt from "bcryptjs"
+import { BARANG_SEED, GROOMING_SEED } from "../lib/catalog"
 
 config({ path: resolve(process.cwd(), ".env") })
 config({ path: resolve(process.cwd(), ".env.local"), override: true })
@@ -33,15 +34,6 @@ function getDate(offset: number) {
   const day = String(date.getDate()).padStart(2, "0")
 
   return `${year}-${month}-${day}`
-}
-
-// Menghasilkan waktu penutupan toko.
-function getDateTime(offset: number, hour: number) {
-  const date = new Date()
-  date.setDate(date.getDate() + offset)
-  date.setHours(hour, 0, 0, 0)
-
-  return date
 }
 
 async function seed() {
@@ -85,6 +77,14 @@ async function seed() {
       {
         roles: "staff",
         permission: "scheduling",
+      },
+      {
+        roles: "staff",
+        permission: "book",
+      },
+      {
+        roles: "staff",
+        permission: "payment",
       },
     ])
     .returning()
@@ -205,50 +205,10 @@ async function seed() {
   // 6. GROOMING
   // --------------------------------------------------
 
+  // Harga grooming mengikuti katalog frontend supaya tampilan dan DB konsisten.
   const insertedGrooming = await db
     .insert(grooming)
-    .values([
-      {
-        jenis: "daily",
-        kategori: "kitten",
-        harga: 50000,
-      },
-      {
-        jenis: "daily",
-        kategori: "adult",
-        harga: 65000,
-      },
-      {
-        jenis: "kutu",
-        kategori: "kitten",
-        harga: 65000,
-      },
-      {
-        jenis: "kutu",
-        kategori: "adult",
-        harga: 80000,
-      },
-      {
-        jenis: "jamur",
-        kategori: "kitten",
-        harga: 75000,
-      },
-      {
-        jenis: "jamur",
-        kategori: "adult",
-        harga: 90000,
-      },
-      {
-        jenis: "full",
-        kategori: "kitten",
-        harga: 85000,
-      },
-      {
-        jenis: "full",
-        kategori: "adult",
-        harga: 100000,
-      },
-    ])
+    .values(GROOMING_SEED)
     .returning()
 
   const dailyKitten = insertedGrooming.find(
@@ -360,38 +320,10 @@ async function seed() {
   // 10. BARANG JASTIP
   // --------------------------------------------------
 
+  // Barang jastip juga memakai katalog yang sama dengan halaman customer.
   const insertedProducts = await db
     .insert(barangJastip)
-    .values([
-      {
-        kode: "makanan-premium",
-        namaBarang: "Makanan Kucing Premium",
-        harga: 75000,
-        stok: 20,
-        gambar: null,
-      },
-      {
-        kode: "pasir-kucing",
-        namaBarang: "Pasir Kucing Wangi",
-        harga: 45000,
-        stok: 15,
-        gambar: null,
-      },
-      {
-        kode: "vitamin-kucing",
-        namaBarang: "Vitamin Kucing",
-        harga: 35000,
-        stok: 10,
-        gambar: null,
-      },
-      {
-        kode: "shampoo-kucing",
-        namaBarang: "Shampoo Kucing",
-        harga: 55000,
-        stok: 8,
-        gambar: null,
-      },
-    ])
+    .values(BARANG_SEED)
     .returning()
 
   const [product1, product2, product3] = insertedProducts
@@ -407,11 +339,11 @@ async function seed() {
     .values([
       {
         idPelanggan: customer1.idPelanggan,
-        totalHarga: 120000,
+        totalHarga: 160000,
       },
       {
         idPelanggan: customer2.idPelanggan,
-        totalHarga: 35000,
+        totalHarga: 18000,
       },
     ])
     .returning()
@@ -429,19 +361,19 @@ async function seed() {
       idJastip: jastip1.idJastip,
       idBarangJastip: product1.idBarangJastip,
       jumlah: 1,
-      subtotal: 75000,
+      subtotal: 95000,
     },
     {
       idJastip: jastip1.idJastip,
       idBarangJastip: product2.idBarangJastip,
       jumlah: 1,
-      subtotal: 45000,
+      subtotal: 65000,
     },
     {
       idJastip: jastip2.idJastip,
       idBarangJastip: product3.idBarangJastip,
       jumlah: 1,
-      subtotal: 35000,
+      subtotal: 18000,
     },
   ])
 
@@ -474,6 +406,20 @@ async function seed() {
         status: "unused",
         tipeDiskon: "persen",
         nilaiDiskon: 5,
+      },
+      {
+        idKucing: null,
+        kodeVoucher: "NEKGROO10",
+        status: "unused",
+        tipeDiskon: "persen",
+        nilaiDiskon: 10,
+      },
+      {
+        idKucing: null,
+        kodeVoucher: "HEMAT5000",
+        status: "unused",
+        tipeDiskon: "nominal",
+        nilaiDiskon: 40000,
       },
     ])
     .returning()
@@ -551,73 +497,3 @@ seed().catch((error) => {
   console.error("Gagal menjalankan seed:", error)
   process.exit(1)
 })
-import { BARANG_SEED, GROOMING_SEED } from "../lib/catalog";
-import { db } from "./drizzle";
-import { barangJastip, grooming, roles, voucher } from "./schema";
-
-// Data awal untuk mengisi tabel voucher. Bukan dipakai untuk validasi:
-// pengecekan kode selalu membaca tabel voucher di database.
-const VOUCHER_SEED: Array<{
-    kode: string;
-    tipeDiskon: "persen" | "nominal";
-    nilaiDiskon: number;
-}> = [
-    { kode: "NEKGROO10", tipeDiskon: "persen", nilaiDiskon: 10 },
-    { kode: "HEMAT5000", tipeDiskon: "nominal", nilaiDiskon: 40000 },
-];
-
-const ROLE_SEED = [
-    { roles: "admin", permission: "All" },
-    { roles: "staff", permission: "scheduling" },
-    { roles: "staff", permission: "book" },
-    { roles: "staff", permission: "payment" },
-] as const;
-
-async function seedRoles() {
-    const existing = await db
-        .select({ roles: roles.roles, permission: roles.permission })
-        .from(roles);
-
-    const existingKeys = new Set(
-        existing.map((row) => `${row.roles}:${row.permission}`),
-    );
-
-    const missing = ROLE_SEED.filter(
-        (row) => !existingKeys.has(`${row.roles}:${row.permission}`),
-    ).map((row) => ({
-        roles: row.roles,
-        permission: row.permission,
-    }));
-
-    if (missing.length > 0) {
-        await db.insert(roles).values(missing);
-    }
-}
-
-async function main() {
-    await seedRoles();
-
-    await db.insert(grooming).values(GROOMING_SEED).onConflictDoNothing();
-
-    // Stok tidak ditimpa supaya seed ulang tidak mengembalikan stok yang terjual.
-    await db.insert(barangJastip).values(BARANG_SEED).onConflictDoNothing();
-
-    // Status voucher tidak ditimpa supaya voucher yang sudah terpakai tetap used.
-    await db
-        .insert(voucher)
-        .values(
-            VOUCHER_SEED.map((item) => ({
-                kodeVoucher: item.kode,
-                tipeDiskon: item.tipeDiskon,
-                nilaiDiskon: item.nilaiDiskon,
-            })),
-        )
-        .onConflictDoNothing();
-
-    console.log("Seed selesai: roles, grooming, barang_jastip, voucher.");
-}
-
-main().catch((error) => {
-    console.error("Seed gagal:", error);
-    process.exitCode = 1;
-});

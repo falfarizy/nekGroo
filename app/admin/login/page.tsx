@@ -2,7 +2,6 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import {
   LockKeyhole,
   Mail,
@@ -14,8 +13,6 @@ import {
 } from "lucide-react"
 
 export default function AdminLoginPage() {
-  const router = useRouter()
-
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
@@ -52,7 +49,7 @@ async function handleLogin(e: React.FormEvent) {
       window.location.replace("/admin/dashboard")
     }
 
-  } catch (error) {
+  } catch {
     setError("Tidak dapat terhubung ke server")
   } finally {
     setLoading(false)

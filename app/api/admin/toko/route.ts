@@ -1,8 +1,56 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/app/db"
-import { penutupanToko } from "@/app/db/schema"
+import { booking, penutupanToko } from "@/app/db/schema"
 import { getSession } from "@/app/lib/auth"
-import { and, desc, eq, gt, lt } from "drizzle-orm"
+import {
+  getJakartaToday,
+  oneDayClosure,
+  parseJakartaDay,
+} from "@/app/lib/jakarta-date"
+import { getClosureDates } from "@/app/lib/store-availability"
+import { and, desc, eq, gt, inArray, lt } from "drizzle-orm"
+
+type Closure = typeof penutupanToko.$inferSelect
+type ClosureWithBookings = Closure & { affectedBookings: number }
+
+// Hitung booking scheduled yang jatuh pada tanggal-tanggal yang ditutup.
+async function withAffectedBookings(
+  closures: Closure[]
+): Promise<ClosureWithBookings[]> {
+  if (closures.length === 0) return []
+
+  const closureByDate = new Map<string, number>()
+  closures.forEach((closure, index) => {
+    for (const date of getClosureDates(closure.mulai, closure.selesai)) {
+      if (!closureByDate.has(date)) closureByDate.set(date, index)
+    }
+  })
+
+  const dates = [...closureByDate.keys()]
+  const counts = closures.map(() => 0)
+
+  if (dates.length > 0) {
+    const rows = await db
+      .select({ jadwal: booking.jadwal })
+      .from(booking)
+      .where(
+        and(
+          eq(booking.status, "scheduled"),
+          inArray(booking.jadwal, dates)
+        )
+      )
+
+    for (const row of rows) {
+      const index = closureByDate.get(row.jadwal)
+      if (index !== undefined) counts[index] += 1
+    }
+  }
+
+  return closures.map((closure, index) => ({
+    ...closure,
+    affectedBookings: counts[index] ?? 0
+  }))
+}
 
 export async function GET() {
   const session = await getSession()
@@ -20,7 +68,7 @@ export async function GET() {
       .from(penutupanToko)
       .orderBy(desc(penutupanToko.mulai))
 
-    return NextResponse.json(closures)
+    return NextResponse.json(await withAffectedBookings(closures))
   } catch (error) {
     console.error("GET toko error:", error)
 
@@ -44,22 +92,26 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
 
-    const mulai = new Date(body.mulai)
-    const selesai = new Date(body.selesai)
+    const tanggal = parseJakartaDay(body.tanggal)
     const alasan = body.alasan
 
-    if (
-      !Number.isFinite(mulai.getTime()) ||
-      !Number.isFinite(selesai.getTime()) ||
-      selesai <= mulai ||
-      typeof alasan !== "string" ||
-      !alasan.trim()
-    ) {
+    if (!tanggal || typeof alasan !== "string" || !alasan.trim()) {
       return NextResponse.json(
-        { message: "Periode atau alasan penutupan tidak valid" },
+        { message: "Tanggal atau alasan penutupan tidak valid" },
         { status: 400 }
       )
     }
+
+    if (tanggal < getJakartaToday()) {
+      return NextResponse.json(
+        { message: "Tanggal penutupan tidak boleh di masa lalu" },
+        { status: 400 }
+      )
+    }
+
+    // Selalu tutup tepat satu hari WIB. `selesai` pukul 00:00 hari berikutnya
+    // dipakai sebagai batas eksklusif oleh getClosureDates().
+    const { mulai, selesai } = oneDayClosure(tanggal)
 
     const overlap = await db
       .select()
@@ -76,7 +128,7 @@ export async function POST(request: NextRequest) {
     if (overlap.length > 0) {
       return NextResponse.json(
         {
-          message: "Periode penutupan bertabrakan dengan periode lain"
+          message: "Tanggal penutupan bertabrakan dengan penutupan lain"
         },
         { status: 409 }
       )
@@ -92,7 +144,9 @@ export async function POST(request: NextRequest) {
       })
       .returning()
 
-    return NextResponse.json(closure, { status: 201 })
+    const [result] = await withAffectedBookings([closure])
+
+    return NextResponse.json(result, { status: 201 })
   } catch (error) {
     console.error("POST toko error:", error)
 
@@ -142,7 +196,9 @@ export async function PATCH(request: NextRequest) {
       )
     }
 
-    return NextResponse.json(closure)
+    const [result] = await withAffectedBookings([closure])
+
+    return NextResponse.json(result)
   } catch (error) {
     console.error("PATCH toko error:", error)
 

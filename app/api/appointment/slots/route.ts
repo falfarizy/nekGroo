@@ -1,8 +1,9 @@
 import { and, eq, gte, lte, sql } from "drizzle-orm";
 
-import { MAX_SLOT_PER_DAY } from "@/app/appointment/_components/jadwal/calendar/constants";
+import { MAX_SLOT_PER_DAY } from "@/app/(site)/appointment/_components/jadwal/calendar/constants";
 import { db } from "@/app/db/drizzle";
 import { booking } from "@/app/db/schema";
+import { getClosedDates } from "@/app/lib/store-availability";
 
 const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -67,8 +68,11 @@ export async function GET(request: Request) {
             );
         }
 
+        const closedDates = await getClosedDates(from, to);
+
         return Response.json({
             bookedByDate,
+            closedDates,
             maxSlotPerDay: MAX_SLOT_PER_DAY,
         });
     } catch (error) {

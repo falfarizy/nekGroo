@@ -16,6 +16,10 @@ const items = [
   {
     name: "contact",
     href: "/layanan"
+  },
+  {
+    name: "kelola booking",
+    href: "/cancel"
   }
 ]
 

@@ -17,8 +17,33 @@ const images: PortoImages[] = [
     },
     {
         id: 2,
-        src: "/images/port/kucing1.jpeg",
+        src: "/images/port/kucing2.jpeg",
         alt: "Dokumentasi kucing pelanggan 2"
+    },
+    {
+        id: 3,
+        src: "/images/port/kucing3.jpeg",
+        alt: "Dokumentasi kucing pelanggan 3"
+    },
+    {
+        id: 4,
+        src: "/images/port/kucing4.jpeg",
+        alt: "Dokumentasi kucing pelanggan 4"
+    },
+    {
+        id: 5,
+        src: "/images/port/kucing5.jpeg",
+        alt: "Dokumentasi kucing pelanggan 5"
+    },
+    {
+        id: 6,
+        src: "/images/port/kucing6.jpeg",
+        alt: "Dokumentasi kucing pelanggan 6"
+    },
+    {
+        id: 7,
+        src: "/images/port/kucing7.jpeg",
+        alt: "Dokumentasi kucing pelanggan 7"
     },
 ]
 
@@ -84,7 +109,7 @@ export default function Porto() {
     }
 
     return (
-        <section className="flex flex-col gap-6 px-6 py-8">
+        <section className="flex flex-col gap-6 px-6 py-8 bg-[#EDF3E8]">
             <div className="flex items-center justify-between gap-4">
                 <h2 className="font-fraunces text-[28px] text-black">
                     Dokumentasi Pelanggan

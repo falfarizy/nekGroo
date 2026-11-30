@@ -3,16 +3,19 @@ import {
     getVisibleMonths,
     toLocalISO,
     type BookedByDate,
-} from "@/app/appointment/_components/jadwal/calendar/utils";
+    type ClosedDates,
+} from "@/app/(site)/appointment/_components/jadwal/calendar/utils";
 
 export interface SlotState {
     data: BookedByDate | null;
+    closedDates: ClosedDates;
     error: string | null;
     loading: boolean;
 }
 
 const INITIAL_STATE: SlotState = {
     data: null,
+    closedDates: {},
     error: null,
     loading: false,
 };
@@ -79,7 +82,10 @@ export async function loadAppointmentSlots(force = false): Promise<void> {
             typeof data !== "object" ||
             !("bookedByDate" in data) ||
             typeof (data as { bookedByDate?: unknown }).bookedByDate !== "object" ||
-            (data as { bookedByDate?: unknown }).bookedByDate === null
+            (data as { bookedByDate?: unknown }).bookedByDate === null ||
+            !("closedDates" in data) ||
+            typeof (data as { closedDates?: unknown }).closedDates !== "object" ||
+            (data as { closedDates?: unknown }).closedDates === null
         ) {
             throw new Error("Respons jadwal tidak valid");
         }
@@ -88,6 +94,7 @@ export async function loadAppointmentSlots(force = false): Promise<void> {
 
         emit({
             data: (data as { bookedByDate: BookedByDate }).bookedByDate,
+            closedDates: (data as { closedDates: ClosedDates }).closedDates,
             error: null,
             loading: false,
         });

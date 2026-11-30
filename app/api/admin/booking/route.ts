@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/app/db"
 import { booking, pelanggan, detailBooking, kucing, grooming, pembayaran, pengajuanBooking } from "@/app/db/schema"
 import { getSession } from "@/app/lib/auth"
-import { eq, asc } from "drizzle-orm"
+import { and, eq, asc } from "drizzle-orm"
 
 export async function GET() {
   const session = await getSession()
@@ -121,6 +121,18 @@ export async function PATCH(request: NextRequest) {
         .set({ status: "canceled" })
         .where(eq(booking.idBooking, idBooking))
         .returning()
+
+      // Pembatalan langsung oleh admin menutup pengajuan customer yang
+      // masih menunggu agar tidak muncul lagi di panel persetujuan.
+      await tx
+        .update(pengajuanBooking)
+        .set({ status: "ditolak" })
+        .where(
+          and(
+            eq(pengajuanBooking.idBooking, idBooking),
+            eq(pengajuanBooking.status, "pending")
+          )
+        )
 
       await tx.insert(pengajuanBooking).values({
         idBooking,

@@ -1,6 +1,6 @@
 import { Suspense } from "react"
 import { redirect } from "next/navigation"
-import Sidebar from "@/app/components/admin/Sidebar"
+import Sidebar from "@/app/admin/_components/Sidebar"
 import { getSession } from "@/app/lib/auth"
 
 async function AdminContent({
