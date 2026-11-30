@@ -5,7 +5,7 @@ export interface BookingTerbaruItem {
   bookingCode: string
   jadwal: string
   slot: number
-  status: "scheduled" | "canceled"
+  status: "scheduled" | "canceled" | "expired"
   isReschedule: boolean | null
   alasanReschedule: string | null
   pelanggan: {
@@ -31,6 +31,8 @@ export interface BookingTerbaruItem {
     } | null
   }>
   pembayaran: {
+    idPembayaran: number
+    batasPembayaran: string | null
     totalHarga: number
     jumlahDiskon: number | null
     hargaSetelahDiskon: number

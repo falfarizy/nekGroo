@@ -543,7 +543,7 @@ export async function reviewPengajuan(
             }
 
             let jadwal = currentBooking.jadwal;
-            let bookingStatus: "scheduled" | "canceled" = currentBooking.status;
+            let bookingStatus: "scheduled" | "canceled" | "expired" = currentBooking.status;
 
             if (status === "disetujui") {
                 if (currentBooking.status !== "scheduled") {

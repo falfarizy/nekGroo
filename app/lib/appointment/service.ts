@@ -553,6 +553,7 @@ export async function createAppointment(input: unknown): Promise<AppointmentResu
                 await tx.insert(detailVoucher).values(
                     applied.map((item) => ({
                         idVoucher: item.idVoucher,
+                        idBooking: idBookings[0],
                         idPelanggan: customerRow.idPelanggan,
                         tanggalDigunakan: new Date(),
                         keterangan: `${item.kode} - potongan ${item.nominal}`,
@@ -573,6 +574,7 @@ export async function createAppointment(input: unknown): Promise<AppointmentResu
                     hargaSetelahDiskon: totalPembayaran,
                     metodePembayaran: "QRIS",
                     status: "unpaid",
+                    batasPembayaran: new Date(Date.now() + 30 * 60 * 1000),
                 })
                 .returning({
                     idPembayaran: pembayaran.idPembayaran,

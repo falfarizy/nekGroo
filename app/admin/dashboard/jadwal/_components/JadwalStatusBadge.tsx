@@ -1,12 +1,14 @@
 export default function JadwalStatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
     scheduled: "bg-[#EAF1E6] text-[#286044] border-[#D6E5D2]",
-    canceled: "bg-[#FCE8E6] text-[#B44C46] border-[#F5D2CE]"
+    canceled: "bg-[#FCE8E6] text-[#B44C46] border-[#F5D2CE]",
+    expired: "bg-amber-50 text-amber-700 border-amber-100"
   }
 
   const labels: Record<string, string> = {
     scheduled: "Terjadwal",
-    canceled: "Dibatalkan"
+    canceled: "Dibatalkan",
+    expired: "Kedaluwarsa"
   }
 
   return (
@@ -21,7 +23,9 @@ export default function JadwalStatusBadge({ status }: { status: string }) {
             ? "bg-[#4D875F]"
             : status === "canceled"
               ? "bg-[#C65A53]"
-              : "bg-gray-400"
+              : status === "expired"
+                ? "bg-amber-500"
+                : "bg-gray-400"
         }`}
       />
 
