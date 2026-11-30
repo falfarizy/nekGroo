@@ -1,25 +1,87 @@
 "use client"
-import { useEffect, useState } from "react"
-import Form from "./_components/formKucing"
+import { useEffect, useSyncExternalStore, useState } from "react"
+import type { AppointmentPayload, AppointmentResult } from "@/app/lib/appointment/types"
+import {
+    getServerSlotSnapshot,
+    getSlotSnapshot,
+    loadAppointmentSlots,
+    subscribeSlotStore,
+} from "@/app/lib/appointment/slotStore"
+import Form from "./_components/formK/formKucing"
 import CardsLayout from "./_components/cardLayout"
 import Step from "./_components/step"
-import { SERVICES, CatForm, CustomerForm } from "./_components/listServices"
-import FormCust from "./_components/formCust"
+import { SERVICES, CatForm, CustomerForm } from "./_components/formK/listServices"
+import FormCust from "./_components/formK/formCust"
+import Schedule from "./_components/jadwal/schedule"
+import { formatLongDate, getAvailableSlots } from "./_components/jadwal/calendar/utils"
+import BarangLayout from "./_components/jastip/barangLayout"
+import ConfirmAkhir from "./_components/confirmAkhir/page"
+import Qris from "./_components/confirmAkhir/qris"
+import { buatRingkasan, DAFTAR_BARANG } from "./_components/jastip/_components/listBarang"
+
+// Kurangi jumlah layanan dari urutan terakhir jika tanggal baru punya lebih sedikit slot.
+function clampQuantities(quantities: Record<string, number>, max: number): Record<string, number> {
+    let sisa = max
+    const result: Record<string, number> = {}
+
+    for (const [id, qty] of Object.entries(quantities)) {
+        const next = Math.min(Math.max(0, qty), sisa)
+        result[id] = next
+        sisa -= next
+    }
+
+    return result
+}
 
 export default function Appointment() {
     const [page, setPage] = useState<number>(1)
     const [quantity, setQuantity] = useState<Record<string, number>>({}) 
     const [formList, setFormList] = useState<CatForm[]>([]) 
     const [isAgreed, setIsAgreed] = useState(false)
+    // Jadwal
+    const [selectedDate, setSelectedDate] = useState<string | null>(null)
+    // Submit akhir ke API appointment
+    const [isSubmitting, setIsSubmitting] = useState(false)
+    const [submitError, setSubmitError] = useState<string | null>(null)
+    const [confirmation, setConfirmation] = useState<AppointmentResult | null>(null)
+    // Jadwal dari DB, bukan data mock.
+    const slotState = useSyncExternalStore(
+        subscribeSlotStore,
+        getSlotSnapshot,
+        getServerSlotSnapshot,
+    )
+    const bookedByDate = slotState.data
+    const slotError = slotState.error
+
+    // Kuota layanan mengikuti sisa slot pada tanggal yang dipilih
+    const availableSlots =
+        selectedDate && bookedByDate ? getAvailableSlots(selectedDate, bookedByDate) : 0
+    const totalSelected = Object.values(quantity).reduce((acc, q) => acc + q, 0)
+    const remainingSlots = Math.max(0, availableSlots - totalSelected)
 
     useEffect(() => {
         window.scrollTo({top:0, behavior:"smooth"})
     },[page])
 
+    // Ganti tanggal: sesuaikan lagi jumlah layanan jika slotnya lebih sedikit
+    const handleDateChange = (date:string) => {
+        setSelectedDate(date)
+        setQuantity((prev) =>
+            bookedByDate ? clampQuantities(prev, getAvailableSlots(date, bookedByDate)) : {},
+        )
+    }
+
+    // handler jumlah layanan (+ -)
     const handleQuantityChange = (id:string, nilaiPerubahan:number) => {
         setQuantity((prev) => {
             const current = prev[id] || 0
             const next = Math.max(0, current + nilaiPerubahan)
+
+            if (nilaiPerubahan > 0) {
+                const total = Object.values(prev).reduce((acc, q) => acc + q, 0)
+                if (total >= availableSlots) return prev
+            }
+
             return {...prev, [id]:next}
         })
     }
@@ -27,20 +89,24 @@ export default function Appointment() {
     const handleToggleSelect = (id:string) => {
         setQuantity((prev) => {
             const current =  prev[id] || 0
+            if (current > 0) return {...prev, [id]:0}
+
+            const total = Object.values(prev).reduce((acc, q) => acc + q, 0)
+            if (total >= availableSlots) return prev
+
             return {
                 ...prev,
-                [id]: current>0?0:1
+                [id]: 1
             }
         })
     }
 
     const handleNextToPageTwo = () => {
-        const totalForm = Object.values(quantity).reduce((acc, q) => acc + q, 0)
-        if (totalForm === 0) {
+        if (totalSelected === 0 || totalSelected > availableSlots) {
             return
         }
 
-        const initialForms: CatForm[] = Array.from({length:totalForm}, () => ({
+        const initialForms: CatForm[] = Array.from({length:totalSelected}, () => ({
             name: "",
             ras: "",
             age: "",
@@ -49,7 +115,7 @@ export default function Appointment() {
         }))
 
         setFormList(initialForms)
-        setPage(2)
+        setPage(3)
     }
 
     const handleFormChange = (index:number, updatedData: CatForm) => {
@@ -75,17 +141,15 @@ export default function Appointment() {
         e.preventDefault()
         const incompleteFormIndex = formList.findIndex((f) => !isFormComplete(f))
         if (incompleteFormIndex !== -1) {
-            alert(`Harap lengkapi semua data pada Meong ${incompleteFormIndex + 1}!`);
             return;
         }
 
         if (!isAgreed) {
-            alert("Harap centang pernyataan sebelum mengirim data!");
             return;
         }
 
         setCatFormData(formList)
-        setPage(3)
+        setPage(4)
 
     }
 
@@ -98,6 +162,70 @@ export default function Appointment() {
 
     const isFormCustomerCompleted = customer.name.trim() !== "" && customer.phone !== "" && customer.alamat.trim() !== ""
 
+    // Jasa titip
+    const [jastipQuantities, setJastipQuantities] = useState<Record<string, number>>({})
+    const ringkasanJastip = buatRingkasan(jastipQuantities)
+
+    const handleJastipQuantityChange = (id:string, delta:number) => {
+        setJastipQuantities((prev) => {
+            const current = prev[id] || 0
+            const stok = DAFTAR_BARANG.find((barang) => barang.id === id)?.stok ?? 0
+            const next = Math.min(stok, Math.max(0, current + delta))
+            return {...prev, [id]:next}
+        })
+    }
+
+    const handleJastipToggle = (id:string) => {
+        setJastipQuantities((prev) => {
+            const current = prev[id] || 0
+            const stok = DAFTAR_BARANG.find((barang) => barang.id === id)?.stok ?? 0
+            if (stok === 0) return prev
+            return {...prev, [id]: current > 0 ? 0 : 1}
+        })
+    }
+
+    const handleConfirmFinal = async (payload: AppointmentPayload) => {
+        setIsSubmitting(true)
+        setSubmitError(null)
+
+        try {
+            const response = await fetch("/api/appointment", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+            })
+
+            const data: unknown = await response.json().catch(() => null)
+
+            if (!response.ok) {
+                const message =
+                    data && typeof data === "object" && "error" in data &&
+                    typeof (data as { error?: unknown }).error === "string"
+                        ? (data as { error: string }).error
+                        : "Gagal menyimpan appointment"
+                throw new Error(message)
+            }
+
+            const result = data as AppointmentResult
+            if (
+                typeof result.idBooking !== "number" ||
+                typeof result.idPembayaran !== "number" ||
+                typeof result.totalPembayaran !== "number"
+            ) {
+                throw new Error("Respons server tidak valid")
+            }
+
+            setConfirmation(result)
+            void loadAppointmentSlots(true)
+        } catch (error) {
+            setSubmitError(
+                error instanceof Error ? error.message : "Gagal menyimpan appointment",
+            )
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
 
     return (
         <div className="bg-[#E4E5DA]">
@@ -105,15 +233,55 @@ export default function Appointment() {
                 page = {page}
             />
 
-            {page===1 &&
+            {/* Pilih Jadwal */}
+            {page == 1 &&
+            (
+                <div className="h-fit px-6 py-8 bg-[#E4E5DA] flex flex-col gap-6">
+                    <div className="flex flex-col gap-2">
+                        <h1 className="text-black font-fraunces text-[30px] text-center">Pilih Jadwal</h1>
+                        <p className="font-dmsans text-[14px] text-[#737A70] text-center leading-6">
+                            Pilih tanggal kedatangan si meong. Tanggal yang sudah penuh tidak dapat dipilih.
+                        </p>
+                    </div>
+
+                    <Schedule
+                        value={selectedDate}
+                        bookedByDate={bookedByDate}
+                        error={slotError}
+                        onRetry={() => { void loadAppointmentSlots(true) }}
+                        onChange={handleDateChange}
+                    />
+
+                    <button
+                        onClick={() => {setPage(2) }}
+                        disabled={!selectedDate || !bookedByDate}
+                        className="bg-green-800 hover:bg-green-900 h-[50] rounded-[20px] disabled:bg-gray-400 disabled:cursor-not-allowed disabled:hover:bg-gray-400"
+                    >
+                        Konfirmasi Jadwal
+                    </button>
+                </div>
+            )}
+
+            {/* Pilih Card */}
+            {page===2 &&
             (
                 <div className="h-fit px-6 py-8 bg-[#E4E5DA] flex flex-col gap-6">
                     <div className="flex flex-col gap-4 mb-4">
                         <h1 className="font-fraunces text-[#233D31] text-[32px] leading-10">Perawatan yang pas untuk si meong.</h1>
                         <p className="font-dmsans text-[14px] text-[#737A70] leading-6">Pilih paket grooming untuk si meong. Setiap sesi ditangani dengan sabar oleh groomer khusus kucing.</p>
+                        <p className="font-dmsans text-[13px] text-[#233D31]">
+                            {selectedDate
+                                ? `Slot ${formatLongDate(selectedDate)}: ${totalSelected}/${availableSlots} dipilih. ${
+                                    remainingSlots > 0
+                                        ? `Sisa ${remainingSlots} slot.`
+                                        : "Semua slot sudah terpakai."
+                                }`
+                                : "Pilih tanggal terlebih dahulu."}
+                        </p>
                     </div>
                     <CardsLayout
                         quantities={quantity}
+                        canAdd={remainingSlots > 0}
                         onQuantityChange={handleQuantityChange}
                         onToggleSelect={handleToggleSelect}
                     />
@@ -123,7 +291,8 @@ export default function Appointment() {
                 </div>
             )}
 
-            {page==2 &&
+            {/* Isi Form Kucing */}
+            {page==3 &&
             (
                 <div className="h-fit px-6 py-8 bg-[#E4E5DA] flex flex-col gap-6">
                     <h1 className="text-black font-fraunces text-[30px] text-center">Tentang Si Meong</h1>
@@ -164,13 +333,14 @@ export default function Appointment() {
                             Kirim Data
                         </button>
                     </form>
-                    <button onClick={() => setPage(1)} className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900">
+                    <button onClick={() => setPage(2)} className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900">
                         Previous
                     </button>
                 </div>
             )}
 
-            {page == 3 &&
+            {/* Isi data customer */}
+            {page == 4 &&
             (
                 <div className="flex flex-col px-6 py-8 gap-4">
                     <form action=""
@@ -180,12 +350,74 @@ export default function Appointment() {
                             onChange={handleCustomerChange}
                         />
                     </form>
-                    <button onClick={() => setPage(4)} className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900">
+                    <button
+                        onClick={() => setPage(5)}
+                        disabled={!isFormCustomerCompleted}
+                        className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:hover:bg-gray-400"
+                    >
                         Next
                     </button>
                 </div>
             )}
 
+            {/* Jasa titip */}
+            {page === 5 && (
+                <>
+                    <BarangLayout
+                        quantities={jastipQuantities}
+                        onQuantityChange={handleJastipQuantityChange}
+                        onToggleSelect={handleJastipToggle}
+                    />
+                    <div className="flex flex-col gap-3 px-6 pb-8">
+                        <button
+                            onClick={() => setPage(6)}
+                            className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900"
+                        >
+                            Lanjut Konfirmasi
+                        </button>
+                        <button
+                            onClick={() => setPage(4)}
+                            className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900"
+                        >
+                            Previous
+                        </button>
+                    </div>
+                </>
+            )}
+
+            {/* Konfirmasi akhir / QRIS */}
+            {page === 6 && (
+                confirmation ? (
+                    <Qris
+                        result={confirmation}
+                        onBack={() => {
+                            setConfirmation(null)
+                            setSubmitError(null)
+                        }}
+                    />
+                ) : (
+                    <>
+                        <ConfirmAkhir
+                            selectedDate={selectedDate}
+                            customer={customer}
+                            cats={catFormData ?? formList}
+                            jastip={ringkasanJastip}
+                            onConfirm={handleConfirmFinal}
+                            isSubmitting={isSubmitting}
+                            error={submitError}
+                        />
+                        <div className="px-6 pb-44">
+                            <button
+                                onClick={() => setPage(5)}
+                                disabled={isSubmitting}
+                                className="bg-green-800 rounded-[20px] h-[50] hover:bg-green-900 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
+                            >
+                                Previous
+                            </button>
+                        </div>
+                    </>
+                )
+            )}
         </div>
     )
 }
