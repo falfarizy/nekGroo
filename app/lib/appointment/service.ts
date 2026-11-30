@@ -24,6 +24,7 @@ import {
     type GroomingJenis,
     type KategoriKucing,
 } from "@/app/lib/catalog";
+import { getClosedDates } from "@/app/lib/store-availability";
 
 import type {
     AppointmentCatPayload,
@@ -259,6 +260,13 @@ function mergeJastipItems(
 
 export async function createAppointment(input: unknown): Promise<AppointmentResult> {
     const payload = parseAppointmentPayload(input);
+
+    const closedDates = await getClosedDates(payload.date, payload.date);
+    if (closedDates[payload.date]) {
+        throw conflict(
+            `Toko tutup pada tanggal ${payload.date}: ${closedDates[payload.date]}`,
+        );
+    }
 
     try {
         return await getTxDb().transaction(async (tx) => {

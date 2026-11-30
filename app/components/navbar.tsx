@@ -3,7 +3,7 @@ import Link from "next/link"
 
 export function Navbar() {
     return (
-            <nav className="fixed z-50 bottom-6 left-1/2 -translate-x-1/2 flex flex-row items-center w-[350] lg:w-[450] bg-green-800 rounded-full py-2 px-6 shadow-2xl">
+            <nav className="fixed z-50 bottom-6 left-1/2 -translate-x-1/2 flex flex-row items-center w-[300] lg:w-[450] bg-green-800 rounded-full py-2 px-6 shadow-2xl">
                 <div className="basis-1/3">
                     <Link className="text-2xl font-bold" href="/">NekGroo</Link>
                 </div>

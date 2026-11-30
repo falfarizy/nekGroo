@@ -1,5 +1,5 @@
-import { SERVICES } from "@/app/appointment/_components/formK/listServices"
-import { hargaKitten } from "@/app/appointment/_components/formK/listServices"
+import { SERVICES } from "@/app/(site)/appointment/_components/formK/listServices"
+import { hargaKitten } from "@/app/(site)/appointment/_components/formK/listServices"
 import CheckIcon from "../icons/checkIcon"
 
 function LayananCard({id,

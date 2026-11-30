@@ -1,0 +1,174 @@
+import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { getBookingCode } from "./bookingTypes"
+import type { Booking } from "./bookingTypes"
+
+export function useBookingPage() {
+  const [bookings, setBookings] = useState<Booking[]>([])
+  const [search, setSearch] = useState("")
+  const [selected, setSelected] = useState<Booking | null>(null)
+  const [reason, setReason] = useState("")
+  const [loading, setLoading] = useState(false)
+  const [fetching, setFetching] = useState(true)
+  const [error, setError] = useState("")
+  const [fetchError, setFetchError] = useState("")
+
+  async function fetchBookings() {
+    try {
+      const response = await fetch("/api/admin/booking")
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || "Gagal mengambil data booking")
+      }
+
+      setBookings(Array.isArray(data) ? data : [])
+    } catch (err) {
+      setFetchError(
+        err instanceof Error ? err.message : "Gagal mengambil data booking"
+      )
+    } finally {
+      setFetching(false)
+    }
+  }
+
+  async function loadBookings() {
+    setFetching(true)
+    setFetchError("")
+    await fetchBookings()
+  }
+
+  useEffect(() => {
+    let active = true
+
+    fetch("/api/admin/booking")
+      .then(async (response) => {
+        const data = await response.json()
+
+        if (!response.ok) {
+          throw new Error(data.message || "Gagal mengambil data booking")
+        }
+
+        if (active) setBookings(Array.isArray(data) ? data : [])
+      })
+      .catch((err) => {
+        if (active) {
+          setFetchError(
+            err instanceof Error ? err.message : "Gagal mengambil data booking"
+          )
+        }
+      })
+      .finally(() => {
+        if (active) setFetching(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  async function handleCancel(e: FormEvent) {
+    e.preventDefault()
+
+    if (!selected) return
+
+    setLoading(true)
+    setError("")
+
+    try {
+      const response = await fetch("/api/admin/booking", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          idBooking: selected.idBooking,
+          alasan: reason
+        })
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.message || "Gagal membatalkan booking")
+      }
+
+      setSelected(null)
+      setReason("")
+      await loadBookings()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Terjadi kesalahan")
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const filtered = useMemo(() => {
+    const keyword = search.trim().toLowerCase()
+
+    return bookings.filter(booking => {
+      const code = getBookingCode(booking).toLowerCase()
+      const customer = booking.pelanggan?.nama?.toLowerCase() || ""
+      const catNames = booking.detailBooking
+        ?.map(item => item.kucing?.nama || "")
+        .join(" ")
+        .toLowerCase() || ""
+
+      return (
+        code.includes(keyword) ||
+        customer.includes(keyword) ||
+        catNames.includes(keyword)
+      )
+    })
+  }, [bookings, search])
+
+  const activeCount = bookings.filter(
+    item => ["scheduled", "confirmed"].includes(item.status)
+  ).length
+
+  const cancelledCount = bookings.filter(
+    item => ["canceled", "cancelled"].includes(item.status)
+  ).length
+
+  const todayCount = bookings.filter(item => {
+    const bookingDate = new Date(item.jadwal)
+
+    if (isNaN(bookingDate.getTime())) return false
+
+    const today = new Date()
+
+    return (
+      bookingDate.getDate() === today.getDate() &&
+      bookingDate.getMonth() === today.getMonth() &&
+      bookingDate.getFullYear() === today.getFullYear()
+    )
+  }).length
+
+  function closeModal() {
+    if (loading) return
+
+    setSelected(null)
+    setReason("")
+    setError("")
+  }
+  return {
+    bookings,
+    search,
+    setSearch,
+    selected,
+    setSelected,
+    reason,
+    setReason,
+    loading,
+    fetching,
+    error,
+    setError,
+    fetchError,
+    loadBookings,
+    filtered,
+    activeCount,
+    todayCount,
+    cancelledCount,
+    closeModal,
+    handleCancel,
+  }
+}

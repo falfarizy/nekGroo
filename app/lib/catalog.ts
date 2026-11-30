@@ -2,8 +2,8 @@ import {
     POTONGAN_HARGA_KITTEN,
     SERVICES,
     hargaAngka,
-} from "../appointment/_components/formK/listServices";
-import { DAFTAR_BARANG } from "../appointment/_components/jastip/_components/listBarang";
+} from "@/app/(site)/appointment/_components/formK/listServices";
+import { DAFTAR_BARANG } from "@/app/(site)/appointment/_components/jastip/_components/listBarang";
 
 export { SERVICES };
 export { DAFTAR_BARANG };
@@ -23,6 +23,14 @@ export const SERVICE_ID_TO_GROOMING: Record<string, GroomingJenis> = {
 export function mapServiceIdToGrooming(id: string): GroomingJenis | null {
     return SERVICE_ID_TO_GROOMING[id.trim().toLowerCase()] ?? null;
 }
+
+// Label paket yang ditampilkan di admin dan halaman customer.
+export const GROOMING_LABEL: Record<GroomingJenis, string> = {
+    daily: "Grooming Sehat",
+    kutu: "Grooming Kutu",
+    jamur: "Grooming Jamur",
+    full: "Grooming Lengkap",
+};
 
 export const GROOMING_SEED: Array<{
     jenis: GroomingJenis;
