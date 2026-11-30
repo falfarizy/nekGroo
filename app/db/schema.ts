@@ -455,6 +455,19 @@ export const pembayaran = pgTable("pembayaran", {
   waktuPembayaran: timestamp("waktu_pembayaran"),
 });
 
+//penutupan toko
+export const penutupanToko = pgTable("penutupan_toko", {
+  idPenutupan: serial("idpenutupan").primaryKey(),
+
+  mulai: timestamp("mulai", { withTimezone: true }).notNull(),
+
+  selesai: timestamp("selesai", { withTimezone: true }).notNull(),
+
+  alasan: text("alasan").notNull(),
+
+  aktif: boolean("aktif").notNull().default(true)
+})
+
 // ---------------------------------------------------------------------------
 // Tipe turunan untuk dipakai service
 // ---------------------------------------------------------------------------
