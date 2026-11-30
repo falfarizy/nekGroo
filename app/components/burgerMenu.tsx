@@ -24,7 +24,6 @@ export function FloatingMenu() {
   const menuRef = useRef<HTMLDivElement>(null)
   const pathname = usePathname()
 
-  // Menutup popover saat pengguna mengklik di luar area menu
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -37,13 +36,11 @@ export function FloatingMenu() {
 
   return (
     <div ref={menuRef} className="relative inline-block text-left">
-      {/* Tombol Trigger */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex h-10 items-center gap-2 rounded-lg py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors dark:text-gray-200"
         aria-expanded={isOpen}
       >
-        {/* <span>Menu</span> */}
         <svg
           className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
           fill="none"
@@ -54,7 +51,6 @@ export function FloatingMenu() {
         </svg>
       </button>
 
-      {/* Jendela Kotak Mengambang (Floating Popover) */}
       {isOpen && (
         <div className="absolute right-0 bottom-full z-50 mb-2 w-48 rounded-xl border border-gray-100 bg-white/95 p-2 shadow-xl backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/95">
           <ul className="space-y-1">

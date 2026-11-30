@@ -7,20 +7,15 @@ import { SERVICES, CatForm, CustomerForm } from "./_components/listServices"
 import FormCust from "./_components/formCust"
 
 export default function Appointment() {
-    // Page navigation
     const [page, setPage] = useState<number>(1)
-    //Jumlah layanan yang dipilih 
     const [quantity, setQuantity] = useState<Record<string, number>>({}) 
-    //jumlah form tergantung jumlah layanan
     const [formList, setFormList] = useState<CatForm[]>([]) 
-    //persetujuan syarat sebelum kirim data
     const [isAgreed, setIsAgreed] = useState(false)
 
     useEffect(() => {
         window.scrollTo({top:0, behavior:"smooth"})
     },[page])
 
-    // handler jumlah layanan (+ -)
     const handleQuantityChange = (id:string, nilaiPerubahan:number) => {
         setQuantity((prev) => {
             const current = prev[id] || 0
@@ -29,7 +24,6 @@ export default function Appointment() {
         })
     }
     
-    //jika card dipilih quantity = 1 : 0
     const handleToggleSelect = (id:string) => {
         setQuantity((prev) => {
             const current =  prev[id] || 0
@@ -40,7 +34,6 @@ export default function Appointment() {
         })
     }
 
-    // tampilkan form sesuai jumlah layanan dipilih
     const handleNextToPageTwo = () => {
         const totalForm = Object.values(quantity).reduce((acc, q) => acc + q, 0)
         if (totalForm === 0) {
@@ -65,10 +58,7 @@ export default function Appointment() {
         )
     }
 
-    // Filter card terpilih
     const selectedServiceList = SERVICES.filter((item) => (quantity[item.id] || 0) > 0)
-
-    // cek satu form sudah terisi lengkap
     const isFormComplete = (form: CatForm) =>
         form.name.trim() !== "" &&
         form.ras.trim() !== "" &&
@@ -76,13 +66,11 @@ export default function Appointment() {
         form.gender !== "" &&
         form.selectedServiceId !== ""
 
-    // semua form harus terisi dulu sebelum bisa kirim data
     const isAllFormsComplete = formList.length > 0 && formList.every(isFormComplete)
 
 
     const [catFormData, setCatFormData] = useState<CatForm[]>()
 
-    // Form submit
     const handleFinalSubmit = (e:React.FormEvent) => {
         e.preventDefault()
         const incompleteFormIndex = formList.findIndex((f) => !isFormComplete(f))
@@ -96,14 +84,11 @@ export default function Appointment() {
             return;
         }
 
-        // console.log("Submit All Forms Data:", formList);
         setCatFormData(formList)
-        // alert("Data berhasil dikirim!");
         setPage(3)
 
     }
 
-    // Customer
     const [customer, setCustomer] = useState<CustomerForm>({
         name: "",
         phone: "",
@@ -120,7 +105,6 @@ export default function Appointment() {
                 page = {page}
             />
 
-            {/* Pilih Card */}
             {page===1 &&
             (
                 <div className="h-fit px-6 py-8 bg-[#E4E5DA] flex flex-col gap-6">
@@ -139,15 +123,12 @@ export default function Appointment() {
                 </div>
             )}
 
-            {/* Isi Form Kucing */}
             {page==2 &&
             (
                 <div className="h-fit px-6 py-8 bg-[#E4E5DA] flex flex-col gap-6">
                     <h1 className="text-black font-fraunces text-[30px] text-center">Tentang Si Meong</h1>
                     <form onSubmit={handleFinalSubmit} className="flex flex-col gap-6">
                         {formList.map((formData, index) => {
-                            // Sebuah layanan boleh dipakai beberapa form,
-                            // sebanyak jumlah (quantity) yang dipilih di halaman 1.
                             const availableOptionsForThisForm = selectedServiceList.filter((s) => {
                                 const usedByOthers = formList.filter(
                                     (f, idx) => idx !== index && f.selectedServiceId === s.id
@@ -189,7 +170,6 @@ export default function Appointment() {
                 </div>
             )}
 
-            {/* Isi data customer */}
             {page == 3 &&
             (
                 <div className="flex flex-col px-6 py-8 gap-4">
@@ -206,7 +186,6 @@ export default function Appointment() {
                 </div>
             )}
 
-            {/* Pilih Jadwal */}
         </div>
     )
 }
