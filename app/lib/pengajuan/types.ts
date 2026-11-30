@@ -18,7 +18,7 @@ export interface BookingLookupResult {
     customerName: string;
     phone: string;
     currentDate: string;
-    bookingStatus: "scheduled" | "canceled" | "expired";
+    bookingStatus: "scheduled" | "canceled";
     cats: Array<{ name: string; service: string }>;
     pendingRequest: PendingPengajuan | null;
     lastRequest: LastPengajuan | null;
@@ -61,7 +61,7 @@ export interface AdminPengajuanItem {
     alasan: string;
     status: StatusPengajuan;
     jadwalSaatIni: string;
-    bookingStatus: "scheduled" | "canceled" | "expired";
+    bookingStatus: "scheduled" | "canceled";
     customerName: string;
     phone: string;
     cats: Array<{ name: string; service: string }>;
@@ -72,5 +72,5 @@ export interface ReviewPengajuanResult {
     idBooking: number;
     status: Exclude<StatusPengajuan, "pending">;
     jadwal: string;
-    bookingStatus: "scheduled" | "canceled" | "expired";
+    bookingStatus: "scheduled" | "canceled";
 }

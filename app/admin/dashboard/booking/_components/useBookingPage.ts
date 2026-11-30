@@ -126,7 +126,7 @@ export function useBookingPage() {
   ).length
 
   const cancelledCount = bookings.filter(
-    item => ["canceled", "cancelled", "expired"].includes(item.status)
+    item => ["canceled", "cancelled"].includes(item.status)
   ).length
 
   const todayCount = bookings.filter(item => {

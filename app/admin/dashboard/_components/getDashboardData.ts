@@ -137,10 +137,6 @@ export async function getDashboardData(): Promise<DashboardData> {
         })),
       pembayaran: payment
         ? {
-            idPembayaran: payment.idPembayaran,
-            batasPembayaran: payment.batasPembayaran
-              ? payment.batasPembayaran.toISOString()
-              : null,
             totalHarga: payment.totalHarga,
             jumlahDiskon: payment.jumlahDiskon,
             hargaSetelahDiskon: payment.hargaSetelahDiskon,

@@ -23,8 +23,8 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
-  title: "Neko Grooming - NekGroo",
-  description: "Cat Grooming Terbaik Di Yogyakarta",
+  title: "Neko Grooming - Grooming kucing terpercaya",
+  description: "Cat Salon Cat Grooming",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

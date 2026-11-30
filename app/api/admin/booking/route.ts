@@ -108,14 +108,9 @@ export async function PATCH(request: NextRequest) {
       )
     }
 
-    if (existingBooking.status !== "scheduled") {
+    if (existingBooking.status === "canceled") {
       return NextResponse.json(
-        {
-          message:
-            existingBooking.status === "expired"
-              ? "Booking sudah kedaluwarsa"
-              : "Booking sudah dibatalkan"
-        },
+        { message: "Booking sudah dibatalkan" },
         { status: 409 }
       )
     }
