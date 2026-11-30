@@ -198,24 +198,7 @@ export default function Canceled() {
                     <>
                         <BookingSummary booking={booking} onChange={resetLookup} />
 
-                        {booking.bookingStatus === "expired" ? (
-                            <section className="flex flex-col gap-4 rounded-[18px] bg-white px-6 py-8">
-                                <h2 className="font-fraunces text-[24px] text-[#233D31]">
-                                    Booking kedaluwarsa
-                                </h2>
-                                <p className="font-dmsans text-[14px] leading-6 text-[#737A70]">
-                                    Batas pembayaran 30 menit sudah terlewat. Slot telah dilepas
-                                    dan booking tidak dapat diubah atau diajukan kembali.
-                                </p>
-                                <button
-                                    type="button"
-                                    onClick={resetLookup}
-                                    className={primaryButtonClass}
-                                >
-                                    Cari booking lain
-                                </button>
-                            </section>
-                        ) : booking.bookingStatus === "canceled" ? (
+                        {booking.bookingStatus === "canceled" ? (
                             <section className="flex flex-col gap-4 rounded-[18px] bg-white px-6 py-8">
                                 <h2 className="font-fraunces text-[24px] text-[#233D31]">
                                     Booking sudah dibatalkan

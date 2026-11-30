@@ -120,11 +120,7 @@ export default function PengajuanTable({ filter, setFilter, counts, fetchError, 
                                         </td>
                                         <td className="px-5 py-4">
                                             {item.status === "pending" ? (
-                                                item.bookingStatus === "expired" ? (
-                                                    <span className="text-xs text-amber-600">
-                                                        Booking kedaluwarsa
-                                                    </span>
-                                                ) : item.bookingStatus === "canceled" ? (
+                                                item.bookingStatus === "canceled" ? (
                                                     <span className="text-xs text-red-500">
                                                         Booking dibatalkan
                                                     </span>

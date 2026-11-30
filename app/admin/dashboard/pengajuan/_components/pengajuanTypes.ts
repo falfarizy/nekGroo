@@ -6,7 +6,7 @@ export type Pengajuan = {
     alasan: string
     status: "pending" | "disetujui" | "ditolak"
     jadwalSaatIni: string
-    bookingStatus: "scheduled" | "canceled" | "expired"
+    bookingStatus: "scheduled" | "canceled"
     customerName: string
     phone: string
     cats: Array<{ name: string; service: string }>
