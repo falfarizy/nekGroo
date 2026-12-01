@@ -44,16 +44,6 @@ export default function Qris({ result, onBack }: QrisProps) {
         }
     }, [qrisPayload])
 
-    const handleSalin = async () => {
-        try {
-            await navigator.clipboard.writeText(qrisPayload)
-            setSudahDisalin(true)
-            window.setTimeout(() => setSudahDisalin(false), 2000)
-        } catch {
-            setSudahDisalin(false)
-        }
-    }
-
     return (
         <div className="flex flex-col px-6 py-8">
             <div className="flex flex-col gap-6 rounded-[18px] bg-white px-6 py-8 max-w-[550] mx-auto">
@@ -81,14 +71,6 @@ export default function Qris({ result, onBack }: QrisProps) {
                     <p className="font-dmsans text-[22px] font-bold text-[#233D31]">
                         {formatRupiah(result.totalPembayaran)}
                     </p>
-                    <button
-                        type="button"
-                        onClick={() => { void handleSalin() }}
-                        disabled={!qrisPayload}
-                        className="h-[38] rounded-full border border-green-800 px-5 font-dmsans text-[12px] text-green-800 transition hover:bg-green-800 hover:text-white disabled:cursor-not-allowed disabled:border-gray-400 disabled:text-gray-500 disabled:hover:bg-transparent"
-                    >
-                        {sudahDisalin ? "QRIS tersalin" : "Salin kode QRIS"}
-                    </button>
                 </div>
 
                 <div className="flex flex-col gap-2">
