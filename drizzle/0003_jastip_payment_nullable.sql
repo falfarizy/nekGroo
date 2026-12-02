@@ -1,0 +1,1 @@
+ALTER TABLE "pembayaran" ALTER COLUMN "idbooking" DROP NOT NULL;

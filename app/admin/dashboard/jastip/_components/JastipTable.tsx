@@ -84,8 +84,13 @@ export default function JastipTable({ search, setSearch, fetchError, fetching, f
                 >
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-xl bg-[#F1F4EE] flex items-center justify-center shrink-0">
-                        <Package size={20} className="text-[#286044]" />
+                      <div className="w-11 h-11 rounded-xl bg-[#F1F4EE] flex items-center justify-center shrink-0 overflow-hidden">
+                        {product.gambar ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={product.gambar} alt={product.namaBarang} className="w-full h-full object-cover" />
+                        ) : (
+                          <Package size={20} className="text-[#286044]" />
+                        )}
                       </div>
 
                       <div>

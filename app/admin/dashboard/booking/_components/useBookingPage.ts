@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
-import { getBookingCode } from "./bookingTypes"
+import { getBookingCode, getBookingPayment } from "./bookingTypes"
 import type { Booking } from "./bookingTypes"
 
 export function useBookingPage() {
@@ -11,6 +11,8 @@ export function useBookingPage() {
   const [fetching, setFetching] = useState(true)
   const [error, setError] = useState("")
   const [fetchError, setFetchError] = useState("")
+  const [verifyingId, setVerifyingId] = useState<number | null>(null)
+  const [verificationError, setVerificationError] = useState("")
 
   async function fetchBookings() {
     try {
@@ -102,6 +104,43 @@ export function useBookingPage() {
     }
   }
 
+  async function handleVerify(booking: Booking, action: "approve" | "reject") {
+    const payment = getBookingPayment(booking)
+
+    if (!payment?.idPembayaran) {
+      setVerificationError("Data pembayaran tidak ditemukan")
+      return
+    }
+
+    setVerifyingId(booking.idBooking)
+    setVerificationError("")
+
+    try {
+      const response = await fetch("/api/admin/payment", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          idPembayaran: payment.idPembayaran,
+          action
+        })
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result.message || "Gagal memverifikasi pembayaran")
+      }
+
+      await loadBookings()
+    } catch (err) {
+      setVerificationError(
+        err instanceof Error ? err.message : "Gagal memverifikasi pembayaran"
+      )
+    } finally {
+      setVerifyingId(null)
+    }
+  }
+
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase()
 
@@ -122,7 +161,11 @@ export function useBookingPage() {
   }, [bookings, search])
 
   const activeCount = bookings.filter(
-    item => ["scheduled", "confirmed"].includes(item.status)
+    item => item.status === "scheduled"
+  ).length
+
+  const pendingCount = bookings.filter(
+    item => item.status === "pending"
   ).length
 
   const cancelledCount = bookings.filter(
@@ -163,12 +206,16 @@ export function useBookingPage() {
     error,
     setError,
     fetchError,
+    verificationError,
+    verifyingId,
     loadBookings,
     filtered,
     activeCount,
+    pendingCount,
     todayCount,
     cancelledCount,
     closeModal,
     handleCancel,
+    handleVerify,
   }
 }

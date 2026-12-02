@@ -1,8 +1,32 @@
-import { AlertCircle, Ban, CalendarDays, ClipboardList, LoaderCircle, PawPrint, Search } from "lucide-react"
-import { formatDate, getBookingCode } from "./bookingTypes"
+import { AlertCircle, Ban, CalendarDays, CheckCircle2, ClipboardList, LoaderCircle, PawPrint, Search, XCircle } from "lucide-react"
+import { formatDate, getBookingCode, getBookingPayment } from "./bookingTypes"
 import StatusBadge from "./BookingStatusBadge"
 
-export default function BookingList({ search, setSearch, fetchError, fetching, filtered, bookings, setSelected, setError }: { search: string; setSearch: (value: string) => void; fetchError: string; fetching: boolean; filtered: import("./bookingTypes").Booking[]; bookings: import("./bookingTypes").Booking[]; setSelected: (booking: import("./bookingTypes").Booking | null) => void; setError: (value: string) => void }) {
+export default function BookingList({
+  search,
+  setSearch,
+  fetchError,
+  verificationError,
+  fetching,
+  filtered,
+  bookings,
+  setSelected,
+  setError,
+  onVerify,
+  verifyingId
+}: {
+  search: string
+  setSearch: (value: string) => void
+  fetchError: string
+  verificationError: string
+  fetching: boolean
+  filtered: import("./bookingTypes").Booking[]
+  bookings: import("./bookingTypes").Booking[]
+  setSelected: (booking: import("./bookingTypes").Booking | null) => void
+  setError: (value: string) => void
+  onVerify: (booking: import("./bookingTypes").Booking, action: "approve" | "reject") => void
+  verifyingId: number | null
+}) {
   return (
       <section className="bg-white border border-[#E9E5D9] rounded-2xl overflow-hidden shadow-sm">
 
@@ -37,6 +61,15 @@ export default function BookingList({ search, setSearch, fetchError, fetching, f
             <div className="flex gap-3 items-center rounded-xl bg-red-50 text-red-700 p-4 text-sm">
               <AlertCircle size={20} />
               <p>{fetchError}</p>
+            </div>
+          </div>
+        )}
+
+        {verificationError && (
+          <div className="px-5 pb-5 sm:px-6">
+            <div className="flex gap-3 items-center rounded-xl bg-red-50 text-red-700 p-4 text-sm">
+              <AlertCircle size={20} />
+              <p>{verificationError}</p>
             </div>
           </div>
         )}
@@ -132,22 +165,60 @@ export default function BookingList({ search, setSearch, fetchError, fetching, f
                   </td>
 
                   <td className="px-5 py-4">
-                    {["scheduled", "confirmed"].includes(booking.status) ? (
-                      <button
-                        onClick={() => {
-                          setSelected(booking)
-                          setError("")
-                        }}
-                        className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 transition text-xs font-medium"
-                      >
-                        <Ban size={15} />
-                        Batalkan
-                      </button>
-                    ) : (
-                      <span className="text-gray-300 text-xs">
-                        Tidak tersedia
-                      </span>
-                    )}
+                    {(() => {
+                      const payment = getBookingPayment(booking)
+                      const isVerifying = verifyingId === booking.idBooking
+
+                      if (
+                        booking.status === "pending" &&
+                        payment?.status === "waiting_verification"
+                      ) {
+                        return (
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              onClick={() => onVerify(booking, "approve")}
+                              disabled={isVerifying}
+                              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-green-700 bg-green-50 hover:bg-green-100 transition text-xs font-medium disabled:opacity-50"
+                            >
+                              <CheckCircle2 size={15} />
+                              Verifikasi
+                            </button>
+
+                            <button
+                              onClick={() => onVerify(booking, "reject")}
+                              disabled={isVerifying}
+                              className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 transition text-xs font-medium disabled:opacity-50"
+                            >
+                              <XCircle size={15} />
+                              Tolak
+                            </button>
+                          </div>
+                        )
+                      }
+
+                      if (booking.status === "scheduled") {
+                        return (
+                          <button
+                            onClick={() => {
+                              setSelected(booking)
+                              setError("")
+                            }}
+                            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 transition text-xs font-medium"
+                          >
+                            <Ban size={15} />
+                            Batalkan
+                          </button>
+                        )
+                      }
+
+                      return (
+                        <span className="text-gray-300 text-xs">
+                          {booking.status === "pending" && payment?.status === "unpaid"
+                            ? "Menunggu pembayaran"
+                            : "Tidak tersedia"}
+                        </span>
+                      )
+                    })()}
                   </td>
                 </tr>
               ))}

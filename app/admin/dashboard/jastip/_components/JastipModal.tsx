@@ -1,6 +1,6 @@
 import { CheckCircle2, CircleAlert, LoaderCircle, Package, Pencil, X } from "lucide-react"
 
-export default function JastipModal({ form, setForm, editingId, loading, error, closeModal, handleSubmit }: { form: { namaBarang: string; harga: string; stok: string }; setForm: (form: { namaBarang: string; harga: string; stok: string }) => void; editingId: number | null; loading: boolean; error: string; closeModal: () => void; handleSubmit: (event: import("react").FormEvent) => void }) {
+export default function JastipModal({ form, setForm, editingId, loading, error, closeModal, handleSubmit }: { form: { namaBarang: string; harga: string; stok: string; gambar: string }; setForm: (form: { namaBarang: string; harga: string; stok: string; gambar: string }) => void; editingId: number | null; loading: boolean; error: string; closeModal: () => void; handleSubmit: (event: import("react").FormEvent) => void }) {
   return (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-xl p-6 sm:p-7 w-full max-w-md animate-in fade-in zoom-in-95 duration-200">
@@ -108,6 +108,26 @@ export default function JastipModal({ form, setForm, editingId, loading, error, 
 
                 <p className="text-xs text-gray-400 mt-2">
                   Masukkan jumlah persediaan produk saat ini.
+                </p>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-gray-700">
+                  Gambar Produk (path)
+                </label>
+
+                <input
+                  value={form.gambar}
+                  onChange={e => setForm({
+                    ...form,
+                    gambar: e.target.value
+                  })}
+                  className="w-full border border-[#E9E5D9] text-black rounded-xl p-3 mt-2 text-sm outline-none focus:ring-2 focus:ring-[#78917C]/30 focus:border-[#78917C] transition"
+                  placeholder="/images/jastip/nama-produk.jpeg"
+                />
+
+                <p className="text-xs text-gray-400 mt-2">
+                  Path gambar di folder public, mis. <code>/images/jastip/whiskas-400g.jpeg</code>.
                 </p>
               </div>
 

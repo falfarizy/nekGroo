@@ -10,12 +10,12 @@ const items = [
     href: "/"
   },
   {
-    name: "layanan",
-    href: "/layanan"
+    name: "grooming",
+    href: "/appointment"
   },
   {
-    name: "contact",
-    href: "/layanan"
+    name: "jastip",
+    href: "/jastip"
   },
   {
     name: "kelola booking",

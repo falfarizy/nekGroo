@@ -16,7 +16,8 @@ import {
   X,
   AlertTriangle,
   ChevronRight,
-  LoaderCircle
+  LoaderCircle,
+  ShoppingBag
 } from "lucide-react"
 
 const menus = [
@@ -46,6 +47,11 @@ const menus = [
     icon: Package
   },
   {
+    name: "Pesanan Jastip",
+    path: "/admin/dashboard/jastip/pesanan",
+    icon: ShoppingBag
+  },
+  {
     name: "Pengaturan Toko",
     path: "/admin/dashboard/toko",
     icon: Store
@@ -61,6 +67,11 @@ export default function Sidebar() {
 
   function isActive(path: string) {
     if (path === "/admin/dashboard") {
+      return pathname === path
+    }
+
+    // /admin/dashboard/jastip should not stay active on /admin/dashboard/jastip/pesanan
+    if (path === "/admin/dashboard/jastip") {
       return pathname === path
     }
 

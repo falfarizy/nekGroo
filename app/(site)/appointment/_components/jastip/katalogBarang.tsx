@@ -6,18 +6,22 @@ import MinusIcon from "@/app/components/icons/minusIcon"
 import PlusIcon from "@/app/components/icons/plusIcon"
 import {
     BARANG_PER_HALAMAN,
-    DAFTAR_BARANG,
-    KATEGORI_BARANG,
     formatRupiah,
+    getKategoriBarang,
+    type Barang,
 } from "./_components/listBarang"
 
 interface KatalogBarangProps {
+    items: Barang[]
+    loading?: boolean
     quantities: Record<string, number>
     onQuantityChange: (id: string, delta: number) => void
     onToggleSelect: (id: string) => void
 }
 
 export default function KatalogBarang({
+    items,
+    loading = false,
     quantities,
     onQuantityChange,
     onToggleSelect,
@@ -25,10 +29,13 @@ export default function KatalogBarang({
     const [kategoriAktif, setKategoriAktif] = useState("Semua")
     const [halamanAktif, setHalamanAktif] = useState(1)
 
+    const kategoriBarang = getKategoriBarang(items)
+    const kategoriSaatIni = kategoriBarang.includes(kategoriAktif) ? kategoriAktif : "Semua"
+
     const daftarBarang =
-        kategoriAktif === "Semua"
-            ? DAFTAR_BARANG
-            : DAFTAR_BARANG.filter((barang) => barang.kategori === kategoriAktif)
+        kategoriSaatIni === "Semua"
+            ? items
+            : items.filter((barang) => barang.kategori === kategoriSaatIni)
 
     const totalHalaman = Math.max(1, Math.ceil(daftarBarang.length / BARANG_PER_HALAMAN))
     const halamanSaatIni = Math.min(halamanAktif, totalHalaman)
@@ -42,26 +49,33 @@ export default function KatalogBarang({
         setHalamanAktif(1)
     }
 
+    if (loading) {
+        return (
+            <div className="rounded-[18px] border border-[#E4E5DA] bg-white px-6 py-12 text-center font-dmsans text-[14px] text-[#737A70]">
+                Memuat produk jastip...
+            </div>
+        )
+    }
+
     return (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-6">
             <div
                 role="group"
                 aria-label="Filter kategori barang"
                 className="flex flex-wrap gap-2"
             >
-                {KATEGORI_BARANG.map((kategori) => {
-                    const isActive = kategoriAktif === kategori
-
+                {kategoriBarang.map((kategori) => {
+                    const isActive = kategoriSaatIni === kategori
                     return (
                         <button
                             key={kategori}
                             type="button"
                             onClick={() => gantiKategori(kategori)}
                             aria-pressed={isActive}
-                            className={`rounded-full border px-4 py-2 font-dmsans text-[12px] transition ${
+                            className={`rounded-full px-4 py-2 font-dmsans text-[13px] font-medium transition-all ${
                                 isActive
-                                    ? "border-green-800 bg-green-800 text-white"
-                                    : "border-gray-200 bg-white text-[#737A70] hover:border-green-800 hover:text-green-800"
+                                    ? "bg-[#286044] text-white shadow-sm shadow-[#286044]/20"
+                                    : "bg-white border border-[#DCE6D7] text-[#4F6656] hover:border-[#9DB8A3] hover:bg-[#F7FAF5]"
                             }`}
                         >
                             {kategori}
@@ -70,72 +84,91 @@ export default function KatalogBarang({
                 })}
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
                 {barangHalamanIni.map((barang) => {
                     const jumlah = quantities[barang.id] || 0
                     const isSelected = jumlah > 0
                     const isHabis = barang.stok === 0
+                    const stokMenipis = !isHabis && barang.stok <= 5
 
                     return (
                         <div
                             key={barang.id}
-                            className={`flex flex-col justify-between gap-3 rounded-[18px] border-2 p-3 sm:p-4 ${
-                                isSelected
-                                    ? "border-green-800 bg-[#EDF3E8]"
-                                    : "border-gray-200 bg-white"
+                            className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 ${
+                                isHabis
+                                    ? "border-[#E4E5DA] opacity-65"
+                                    : isSelected
+                                      ? "border-[#286044] shadow-lg shadow-[#286044]/10 ring-1 ring-[#286044]/20"
+                                      : "border-[#E4E5DA] hover:-translate-y-0.5 hover:border-[#BFD0B5] hover:shadow-md"
                             }`}
                         >
                             <button
                                 type="button"
-                                onClick={() => onToggleSelect(barang.id)}
+                                onClick={() => !isHabis && onToggleSelect(barang.id)}
                                 disabled={isHabis}
                                 aria-pressed={isSelected}
-                                className="w-full text-left disabled:cursor-not-allowed disabled:opacity-60"
+                                className="w-full text-left disabled:cursor-not-allowed"
                             >
-                                <div className="relative mb-3 aspect-[4/3] w-full overflow-hidden rounded-[12px] bg-[#F4F7F0]">
+                                <div className="relative h-[170px] sm:h-[190px] bg-[#F3F6F1] overflow-hidden">
                                     <Image
                                         src={barang.gambar}
                                         alt={barang.nama}
                                         fill
-                                        sizes="(max-width: 640px) 45vw, 220px"
-                                        className="object-contain p-2"
+                                        sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                                        className={`object-contain p-3 transition-transform duration-300 ${!isHabis ? "group-hover:scale-[1.03]" : ""}`}
                                     />
-                                    {isSelected && (
-                                        <span className="absolute right-2 top-2 rounded-full bg-green-800 px-2 py-0.5 font-dmsans text-[10px] text-white">
-                                            Dipilih
+                                    <div className="absolute left-3 top-3">
+                                        <span className="rounded-full bg-white/92 backdrop-blur px-2.5 py-1 font-dmsans text-[10px] font-semibold uppercase tracking-[0.08em] text-[#4F6656] shadow-sm">
+                                            {barang.kategori}
                                         </span>
+                                    </div>
+                                    {isSelected && !isHabis && (
+                                        <div className="absolute right-3 top-3 rounded-full bg-[#286044] px-2.5 py-1 font-dmsans text-[11px] font-semibold text-white shadow">
+                                            {jumlah}x dipilih
+                                        </div>
+                                    )}
+                                    {isHabis && (
+                                        <div className="absolute inset-0 flex items-center justify-center bg-[#233D31]/10">
+                                            <span className="rounded-full bg-white/95 px-3 py-1.5 font-dmsans text-[11px] font-semibold text-[#737A70] shadow-sm">
+                                                Stok habis
+                                            </span>
+                                        </div>
                                     )}
                                 </div>
 
-                                <h3 className="font-fraunces text-[15px] leading-5 text-[#233D31] sm:text-[18px]">
-                                    {barang.nama}
-                                </h3>
-                                <p className="mt-1 font-dmsans text-[10px] text-[#737A70] sm:text-[12px]">
-                                    {barang.kategori}
-                                    {isHabis && " - Habis"}
-                                </p>
-                                <p className="mt-2 font-fraunces text-[17px] font-bold text-green-800 sm:text-[20px]">
-                                    {formatRupiah(barang.harga)}
-                                </p>
+                                <div className="px-4 pt-4">
+                                    <h3 className="font-dmsans text-[14px] sm:text-[15px] font-semibold leading-5 text-[#233D31] line-clamp-2 min-h-[40px]">
+                                        {barang.nama}
+                                    </h3>
+                                    <p className="mt-2 font-dmsans text-[16px] font-bold text-[#286044]">
+                                        {formatRupiah(barang.harga)}
+                                    </p>
+                                </div>
                             </button>
 
-                            <div className="flex items-center justify-between gap-2">
-                                <span className="font-dmsans text-[10px] text-[#737A70] sm:text-[12px]">
-                                    {isSelected
-                                        ? `Sisa ${barang.stok - jumlah}`
-                                        : `Stok ${barang.stok}`}
+                            <div className="mt-auto flex items-center justify-between gap-3 p-4 pt-3">
+                                <span
+                                    className={`inline-flex items-center rounded-full px-2.5 py-1 font-dmsans text-[11px] font-medium ${
+                                        isHabis
+                                            ? "bg-red-50 text-red-600"
+                                            : stokMenipis
+                                              ? "bg-amber-50 text-amber-700"
+                                              : "bg-[#F1F6EF] text-[#5E7264]"
+                                    }`}
+                                >
+                                    {isHabis ? "Habis" : `Stok ${barang.stok}`}
                                 </span>
-                                <div className="flex items-center gap-1.5 sm:gap-2">
+                                <div className="flex items-center gap-1.5 rounded-full border border-[#E3EADF] bg-[#FBFCFA] p-1">
                                     <button
                                         type="button"
                                         onClick={() => onQuantityChange(barang.id, -1)}
                                         disabled={jumlah === 0}
                                         aria-label={`Kurangi ${barang.nama}`}
-                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:h-4 [&_svg]:w-4"
+                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#286044] border border-[#DCE6D7] transition hover:bg-[#EEF4EA] disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:h-4 [&_svg]:w-4"
                                     >
                                         <MinusIcon />
                                     </button>
-                                    <span className="w-5 text-center font-dmsans text-[13px] font-bold text-[#233D31]">
+                                    <span className="w-6 text-center font-dmsans text-[14px] font-bold text-[#233D31]">
                                         {jumlah}
                                     </span>
                                     <button
@@ -143,7 +176,7 @@ export default function KatalogBarang({
                                         onClick={() => onQuantityChange(barang.id, 1)}
                                         disabled={jumlah >= barang.stok}
                                         aria-label={`Tambah ${barang.nama}`}
-                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white shadow-sm transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:h-4 [&_svg]:w-4"
+                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[#286044] text-white transition hover:bg-[#214B36] disabled:cursor-not-allowed disabled:bg-gray-300 [&_svg]:h-4 [&_svg]:w-4"
                                     >
                                         <PlusIcon />
                                     </button>
