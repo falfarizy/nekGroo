@@ -17,7 +17,7 @@ import { formatLongDate, getAvailableSlots } from "./_components/jadwal/calendar
 import BarangLayout from "./_components/jastip/barangLayout"
 import ConfirmAkhir from "./_components/confirmAkhir/page"
 import Qris from "./_components/confirmAkhir/qris"
-import { buatRingkasan, DAFTAR_BARANG } from "./_components/jastip/_components/listBarang"
+import { buatRingkasan, DAFTAR_BARANG, type Barang } from "./_components/jastip/_components/listBarang"
 
 // Kurangi jumlah layanan dari urutan terakhir jika tanggal baru punya lebih sedikit slot.
 function clampQuantities(quantities: Record<string, number>, max: number): Record<string, number> {
@@ -180,13 +180,84 @@ export default function Appointment() {
     const isFormCustomerCompleted = customer.name.trim() !== "" && customer.phone !== "" && customer.alamat.trim() !== ""
 
     // Jasa titip
+    const [jastipProducts, setJastipProducts] = useState<Barang[]>(DAFTAR_BARANG)
+    const [jastipLoading, setJastipLoading] = useState(true)
+    const [jastipError, setJastipError] = useState<string | null>(null)
     const [jastipQuantities, setJastipQuantities] = useState<Record<string, number>>({})
-    const ringkasanJastip = buatRingkasan(jastipQuantities)
+    const ringkasanJastip = buatRingkasan(jastipQuantities, jastipProducts)
+
+    useEffect(() => {
+        let active = true
+
+        async function loadJastip() {
+            setJastipLoading(true)
+            setJastipError(null)
+
+            try {
+                const response = await fetch("/api/jastip", { cache: "no-store" })
+                const data: unknown = await response.json().catch(() => null)
+
+                if (!response.ok) {
+                    const message =
+                        data && typeof data === "object" && "message" in data &&
+                        typeof (data as { message?: unknown }).message === "string"
+                            ? (data as { message: string }).message
+                            : "Gagal memuat produk jastip"
+                    throw new Error(message)
+                }
+
+                if (!Array.isArray(data)) throw new Error("Data jastip tidak valid")
+
+                const mapped: Barang[] = data.map((item) => {
+                    const row = item as Record<string, unknown>
+                    const gambar = typeof row.gambar === "string" && row.gambar.trim()
+                        ? row.gambar
+                        : "/images/jastip/whiskas-400g.jpeg"
+
+                    return {
+                        id: String(row.kode ?? row.idBarangJastip ?? ""),
+                        nama: String(row.namaBarang ?? ""),
+                        kategori: "Lainnya",
+                        stok: Math.max(0, Number(row.stok ?? 0)),
+                        harga: Number(row.harga ?? 0),
+                        gambar,
+                    }
+                }).filter((item) => item.id && item.nama)
+
+                // Terapkan kategori berdasarkan kode produk yang dikenal.
+                const withCategory = mapped.map((item) => {
+                    const known = DAFTAR_BARANG.find((d) => d.id === item.id)
+                    return known ? { ...item, kategori: known.kategori } : item
+                })
+
+                if (active && withCategory.length > 0) {
+                    setJastipProducts(withCategory)
+                    setJastipQuantities((prev) => {
+                        const next: Record<string, number> = {}
+                        for (const product of withCategory) {
+                            const qty = Math.min(product.stok, Math.max(0, prev[product.id] ?? 0))
+                            if (qty > 0) next[product.id] = qty
+                        }
+                        return next
+                    })
+                }
+            } catch (err) {
+                if (active) {
+                    setJastipError(err instanceof Error ? err.message : "Gagal memuat produk jastip")
+                }
+            } finally {
+                if (active) setJastipLoading(false)
+            }
+        }
+
+        void loadJastip()
+        return () => { active = false }
+    }, [])
 
     const handleJastipQuantityChange = (id:string, delta:number) => {
         setJastipQuantities((prev) => {
             const current = prev[id] || 0
-            const stok = DAFTAR_BARANG.find((barang) => barang.id === id)?.stok ?? 0
+            const stok = jastipProducts.find((barang) => barang.id === id)?.stok ?? 0
             const next = Math.min(stok, Math.max(0, current + delta))
             return {...prev, [id]:next}
         })
@@ -195,7 +266,7 @@ export default function Appointment() {
     const handleJastipToggle = (id:string) => {
         setJastipQuantities((prev) => {
             const current = prev[id] || 0
-            const stok = DAFTAR_BARANG.find((barang) => barang.id === id)?.stok ?? 0
+            const stok = jastipProducts.find((barang) => barang.id === id)?.stok ?? 0
             if (stok === 0) return prev
             return {...prev, [id]: current > 0 ? 0 : 1}
         })
@@ -225,7 +296,7 @@ export default function Appointment() {
 
             const result = data as AppointmentResult
             if (
-                typeof result.idBooking !== "number" ||
+                (result.idBooking !== null && typeof result.idBooking !== "number") ||
                 typeof result.idPembayaran !== "number" ||
                 typeof result.totalPembayaran !== "number"
             ) {
@@ -410,6 +481,9 @@ export default function Appointment() {
             {page === 5 && (
                 <>
                     <BarangLayout
+                        items={jastipProducts}
+                        loading={jastipLoading}
+                        error={jastipError}
                         quantities={jastipQuantities}
                         onQuantityChange={handleJastipQuantityChange}
                         onToggleSelect={handleJastipToggle}
@@ -436,6 +510,7 @@ export default function Appointment() {
                 confirmation ? (
                     <Qris
                         result={confirmation}
+                        phone={customer.phone}
                         onBack={() => {
                             setConfirmation(null)
                             setSubmitError(null)

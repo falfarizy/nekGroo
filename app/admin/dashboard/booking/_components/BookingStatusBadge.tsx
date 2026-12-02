@@ -1,5 +1,9 @@
 export default function BookingStatusBadge({ status }: { status: string }) {
   const statusMap: Record<string, { label: string; style: string }> = {
+    pending: {
+      label: "Menunggu Verifikasi",
+      style: "bg-amber-50 text-amber-700 border-amber-100"
+    },
     scheduled: {
       label: "Terjadwal",
       style: "bg-blue-50 text-blue-700 border-blue-100"

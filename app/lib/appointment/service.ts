@@ -185,11 +185,13 @@ function parseVouchers(value: unknown): string[] {
     return [...new Set(codes.filter((code): code is string => Boolean(code)))];
 }
 
-function parseDate(value: unknown): string {
+function parseDate(value: unknown, required = true): string | null {
     const date = readString(value, "Tanggal booking", {
-        required: true,
+        required,
         max: 10,
-    })!;
+    });
+
+    if (!date) return null;
 
     if (!isValidIsoDate(date)) {
         throw badRequest("Format tanggal booking harus YYYY-MM-DD");
@@ -207,19 +209,25 @@ function parseDate(value: unknown): string {
 export function parseAppointmentPayload(input: unknown): AppointmentPayload {
     if (!isRecord(input)) throw badRequest("Body harus berupa objek");
 
-    const catsValue = input.cats;
-    if (!Array.isArray(catsValue) || catsValue.length === 0) {
-        throw badRequest("Minimal satu kucing harus diisi");
+    const catsValue = Array.isArray(input.cats) ? input.cats : [];
+    const jastip = parseJastip(input.jastip);
+    const hasJastip = (jastip?.pesanan.length ?? 0) > 0;
+    const hasCats = catsValue.length > 0;
+
+    if (!hasCats && !hasJastip) {
+        throw badRequest("Pilih minimal satu layanan grooming atau produk jastip");
     }
     if (catsValue.length > MAX_SLOT_PER_DAY) {
         throw badRequest(`Maksimal ${MAX_SLOT_PER_DAY} kucing per appointment`);
     }
 
+    const date = parseDate(input.date, hasCats);
+
     return {
         customer: parseCustomer(input.customer),
         cats: catsValue.map(parseCat),
-        date: parseDate(input.date),
-        jastip: parseJastip(input.jastip),
+        date,
+        jastip,
         vouchers: parseVouchers(input.vouchers),
     };
 }
@@ -260,93 +268,99 @@ function mergeJastipItems(
 
 export async function createAppointment(input: unknown): Promise<AppointmentResult> {
     const payload = parseAppointmentPayload(input);
+    const hasCats = payload.cats.length > 0;
+    const bookingDate = payload.date;
 
-    const closedDates = await getClosedDates(payload.date, payload.date);
-    if (closedDates[payload.date]) {
-        throw conflict(
-            `Toko tutup pada tanggal ${payload.date}: ${closedDates[payload.date]}`,
-        );
+    if (hasCats && bookingDate) {
+        const closedDates = await getClosedDates(bookingDate, bookingDate);
+        if (closedDates[bookingDate]) {
+            throw conflict(
+                `Toko tutup pada tanggal ${bookingDate}: ${closedDates[bookingDate]}`,
+            );
+        }
     }
 
     try {
         return await getTxDb().transaction(async (tx) => {
-            // Serialisasi alokasi slot per tanggal. Constraint UNIQUE(jadwal, slot)
-            // tetap menjadi pengaman akhir terhadap double-booking.
-            await tx.execute(
-                sql`select pg_advisory_xact_lock(hashtext(${`appointment:${payload.date}`}))`,
-            );
+            const slots: number[] = [];
+            const catPrices: Array<{
+                idGrooming: number;
+                harga: number;
+                kategoriUmur: "Kitten" | "Adult";
+            }> = [];
 
-            const bookedRows = await tx
-                .select({ slot: booking.slot })
-                .from(booking)
-                .where(
+            if (hasCats && bookingDate) {
+                await tx.execute(
+                    sql`select pg_advisory_xact_lock(hashtext(${`appointment:${bookingDate}`}))`,
+                );
+
+                const bookedRows = await tx
+                    .select({ slot: booking.slot })
+                    .from(booking)
+                    .where(
+                        and(
+                            eq(booking.jadwal, bookingDate),
+                            inArray(booking.status, ["pending", "scheduled"]),
+                        ),
+                    );
+
+                const usedSlots = new Set(bookedRows.map((row) => row.slot));
+                for (let slot = 1; slot <= MAX_SLOT_PER_DAY; slot += 1) {
+                    if (!usedSlots.has(slot)) slots.push(slot);
+                }
+
+                if (slots.length < payload.cats.length) {
+                    throw conflict(`Slot untuk tanggal ${bookingDate} sudah penuh`);
+                }
+
+                const serviceKeys = new Map<
+                    string,
+                    { jenis: GroomingJenis; kategori: KategoriKucing }
+                >();
+
+                for (const cat of payload.cats) {
+                    const jenis = mapServiceIdToGrooming(cat.selectedServiceId)!;
+                    const kategori = parseKategoriUmur(cat.age);
+                    serviceKeys.set(`${jenis}:${kategori}`, { jenis, kategori });
+                }
+
+                const groomingConditions = [...serviceKeys.values()].map((key) =>
                     and(
-                        eq(booking.jadwal, payload.date),
-                        eq(booking.status, "scheduled"),
+                        eq(grooming.jenis, key.jenis),
+                        eq(grooming.kategori, key.kategori),
                     ),
                 );
 
-            const usedSlots = new Set(bookedRows.map((row) => row.slot));
-            const slots: number[] = [];
-            for (let slot = 1; slot <= MAX_SLOT_PER_DAY; slot += 1) {
-                if (!usedSlots.has(slot)) slots.push(slot);
-            }
+                const groomingRows = groomingConditions.length > 0
+                    ? await tx.select().from(grooming).where(or(...groomingConditions))
+                    : [];
 
-            if (slots.length < payload.cats.length) {
-                throw conflict(`Slot untuk tanggal ${payload.date} sudah penuh`);
-            }
+                const groomingByKey = new Map<string, { idGrooming: number; harga: number }>(
+                    groomingRows.map((row) => [
+                        `${row.jenis}:${row.kategori}`,
+                        { idGrooming: row.idGrooming, harga: row.harga },
+                    ]),
+                );
 
-            const serviceKeys = new Map<
-                string,
-                { jenis: GroomingJenis; kategori: KategoriKucing }
-            >();
+                for (const cat of payload.cats) {
+                    const jenis = mapServiceIdToGrooming(cat.selectedServiceId)!;
+                    const kategori = parseKategoriUmur(cat.age);
+                    const key = `${jenis}:${kategori}`;
+                    const row = groomingByKey.get(key);
 
-            for (const cat of payload.cats) {
-                const jenis = mapServiceIdToGrooming(cat.selectedServiceId)!;
-                const kategori = parseKategoriUmur(cat.age);
-                serviceKeys.set(`${jenis}:${kategori}`, { jenis, kategori });
-            }
+                    if (!row) {
+                        throw new AppointmentError(
+                            500,
+                            `Harga grooming ${key} belum tersedia. Jalankan pnpm db:seed terlebih dahulu.`,
+                        );
+                    }
 
-            const groomingConditions = [...serviceKeys.values()].map((key) =>
-                and(
-                    eq(grooming.jenis, key.jenis),
-                    eq(grooming.kategori, key.kategori),
-                ),
-            );
-
-            const groomingRows = await tx
-                .select()
-                .from(grooming)
-                .where(or(...groomingConditions));
-
-            const groomingByKey = new Map<
-                string,
-                { idGrooming: number; harga: number }
-            >(
-                groomingRows.map((row) => [
-                    `${row.jenis}:${row.kategori}`,
-                    { idGrooming: row.idGrooming, harga: row.harga },
-                ]),
-            );
-
-            const catPrices = payload.cats.map((cat) => {
-                const jenis = mapServiceIdToGrooming(cat.selectedServiceId)!;
-                const kategori = parseKategoriUmur(cat.age);
-                const key = `${jenis}:${kategori}`;
-                const row = groomingByKey.get(key);
-
-                if (!row) {
-                    throw new AppointmentError(
-                        500,
-                        `Harga grooming ${key} belum tersedia. Jalankan pnpm db:seed terlebih dahulu.`,
-                    );
+                    catPrices.push({
+                        ...row,
+                        kategoriUmur: kategori === "kitten" ? "Kitten" : "Adult",
+                    });
                 }
-
-                return {
-                    ...row,
-                    kategoriUmur: kategori === "kitten" ? ("Kitten" as const) : ("Adult" as const),
-                };
-            });
+            }
 
             const groomingTotal = catPrices.reduce((total, cat) => total + cat.harga, 0);
 
@@ -397,9 +411,9 @@ export async function createAppointment(input: unknown): Promise<AppointmentResu
                     .insert(booking)
                     .values({
                         idPelanggan: customerRow.idPelanggan,
-                        jadwal: payload.date,
+                        jadwal: bookingDate!,
                         slot: slots[index],
-                        status: "scheduled",
+                        status: "pending",
                     })
                     .returning({ idBooking: booking.idBooking });
 
@@ -560,13 +574,14 @@ export async function createAppointment(input: unknown): Promise<AppointmentResu
                 );
             }
 
-            const ongkir = 5000;
+            // Ongkir hanya dikenakan bila ada booking grooming.
+            const ongkir = hasCats ? 5000 : 0;
             const totalPembayaran = subtotal - totalDiskon + ongkir;
 
             const [paymentRow] = await tx
                 .insert(pembayaran)
                 .values({
-                    idBooking: idBookings[0],
+                    idBooking: idBookings[0] ?? null,
                     idJastip,
                     totalHarga: subtotal,
                     jumlahDiskon: totalDiskon,
@@ -582,8 +597,15 @@ export async function createAppointment(input: unknown): Promise<AppointmentResu
                 throw new AppointmentError(500, "Gagal menyimpan pembayaran");
             }
 
+            if (idBookings.length > 0) {
+                await tx
+                    .update(booking)
+                    .set({ idPembayaran: paymentRow.idPembayaran })
+                    .where(inArray(booking.idBooking, idBookings));
+            }
+
             return {
-                idBooking: idBookings[0],
+                idBooking: idBookings[0] ?? null,
                 idPembayaran: paymentRow.idPembayaran,
                 totalPembayaran,
             };

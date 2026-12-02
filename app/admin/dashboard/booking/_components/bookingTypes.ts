@@ -1,8 +1,9 @@
 export type Booking = {
   idBooking: number
+  idPembayaran?: number | null
   bookingCode?: string | null
   jadwal: string
-  status: string
+  status: "pending" | "scheduled" | "canceled" | string
   pelanggan?: {
     nama?: string | null
     email?: string | null
@@ -15,14 +16,30 @@ export type Booking = {
       jenis?: string | null
     } | null
   }[]
-  pembayaran?: {
-    status: string
-    totalHarga: number | string
-  } | null
+  pembayaran?:
+    | {
+        idPembayaran?: number
+        status: string
+        totalHarga: number | string
+      }[]
+    | {
+        idPembayaran?: number
+        status: string
+        totalHarga: number | string
+      }
+    | null
 }
 
 export function getBookingCode(booking: Booking) {
   return booking.bookingCode || `BK-${booking.idBooking}`
+}
+
+export function getBookingPayment(booking: Booking) {
+  const payment = Array.isArray(booking.pembayaran)
+    ? booking.pembayaran[0]
+    : booking.pembayaran
+
+  return payment ?? null
 }
 
 export function formatDate(date: string) {

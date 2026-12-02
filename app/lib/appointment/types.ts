@@ -25,13 +25,13 @@ export interface AppointmentJastipPayload {
 export interface AppointmentPayload {
     customer: AppointmentCustomerPayload;
     cats: AppointmentCatPayload[];
-    date: string;
+    date: string | null;
     jastip: AppointmentJastipPayload | null;
     vouchers: string[];
 }
 
 export interface AppointmentResult {
-    idBooking: number;
+    idBooking: number | null;
     idPembayaran: number;
     totalPembayaran: number;
 }

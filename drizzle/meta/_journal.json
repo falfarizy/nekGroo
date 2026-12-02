@@ -8,6 +8,27 @@
       "when": 1795760880132,
       "tag": "0000_bizarre_grandmaster",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796089897771,
+      "tag": "0001_familiar_bushwacker",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796090077869,
+      "tag": "0002_warm_rictor",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796107506030,
+      "tag": "0003_jastip_payment_nullable",
+      "breakpoints": true
     }
   ]
 }

@@ -5,7 +5,7 @@ export interface BookingTerbaruItem {
   bookingCode: string
   jadwal: string
   slot: number
-  status: "scheduled" | "canceled"
+  status: "pending" | "scheduled" | "canceled"
   isReschedule: boolean | null
   alasanReschedule: string | null
   pelanggan: {
@@ -35,7 +35,7 @@ export interface BookingTerbaruItem {
     jumlahDiskon: number | null
     hargaSetelahDiskon: number
     metodePembayaran: "QRIS" | "COD"
-    status: "Paid" | "unpaid"
+    status: "Paid" | "unpaid" | "waiting_verification" | "rejected"
   } | null
   jastip: Array<{
     idDetailJastip: number

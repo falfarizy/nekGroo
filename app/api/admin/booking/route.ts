@@ -52,7 +52,9 @@ export async function GET() {
           grooming: detail.grooming
         })),
       pembayaran: payments.filter(
-        payment => payment.idBooking === item.idBooking
+        payment =>
+          payment.idBooking === item.idBooking ||
+          item.idPembayaran === payment.idPembayaran
       )
     }))
 

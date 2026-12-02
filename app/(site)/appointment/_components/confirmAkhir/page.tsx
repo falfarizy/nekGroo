@@ -83,8 +83,12 @@ export default function ConfirmAkhir({
             status === "gagal"
         )
 
+    const hasCats = cats.length > 0
+    const hasJastip = (jastip?.pesanan.length ?? 0) > 0
+    const canSubmit = hasJastip || (hasCats && !!selectedDate)
+
     const handleBuatQris = async () => {
-        if (!selectedDate || cats.length === 0 || isSubmitting) return
+        if (!canSubmit || isSubmitting) return
 
         const payload: AppointmentPayload = {
             customer: {
@@ -99,16 +103,16 @@ export default function ConfirmAkhir({
                 gender: cat.gender,
                 selectedServiceId: cat.selectedServiceId,
             })),
-            date: selectedDate,
-            jastip: jastip
+            date: hasCats ? selectedDate : null,
+            jastip: hasJastip
                 ? {
-                    pesanan: jastip.pesanan.map((item) => ({
+                    pesanan: jastip!.pesanan.map((item) => ({
                         id: item.id,
                         jumlah: item.jumlah,
                     })),
                 }
                 : null,
-            vouchers,
+            vouchers: hasCats ? vouchers : [],
         }
 
         await onConfirm(payload)
@@ -136,6 +140,7 @@ export default function ConfirmAkhir({
                 <hr className="border-[0.5px] border-[#E4E5DA]" />
 
                 {/* Jadwal */}
+                {hasCats && (
                 <div className="flex flex-col gap-2">
                     <h2 className="font-fraunces text-[18px] text-[#233D31]">Jadwal Booking</h2>
                     <div className="flex flex-col rounded-[10px] bg-[#EDF3E8] px-4 py-4 text-[#2E6847]">
@@ -145,31 +150,30 @@ export default function ConfirmAkhir({
                         <span className="font-dmsans text-[12px]">Si meong siap dijemput</span>
                     </div>
                 </div>
+                )}
 
                 <hr className="border-[0.5px] border-[#E4E5DA]" />
 
                 {/* Data kucing */}
+                {hasCats && (
                 <div className="flex flex-col gap-3">
                     <h2 className="font-fraunces text-[18px] text-[#233D31]">{`Data Kucing (${catRows.length})`}</h2>
-                    {catRows.length === 0 ? (
-                        <p className="font-dmsans text-[13px] text-[#737A70]">Belum ada data kucing.</p>
-                    ) : (
-                        catRows.map(({ cat, index, serviceName, priceLabel }) => (
-                            <div key={index} className="rounded-xl border border-[#E4E5DA] px-4 py-3">
-                                <p className="font-dmsans text-[13px] font-bold text-[#233D31]">
-                                    Meong {index + 1} - {capitalizeEachWord(cat.name || "-")}
-                                </p>
-                                <div className="mt-2 flex flex-col gap-1.5">
-                                    <InfoRow label="Ras" value={cat.ras} />
-                                    <InfoRow label="Umur" value={cat.age} />
-                                    <InfoRow label="Jenis Kelamin" value={cat.gender} />
-                                    <InfoRow label="Layanan" value={serviceName} />
-                                    <InfoRow label="Harga" value={priceLabel} />
-                                </div>
+                    {catRows.map(({ cat, index, serviceName, priceLabel }) => (
+                        <div key={index} className="rounded-xl border border-[#E4E5DA] px-4 py-3">
+                            <p className="font-dmsans text-[13px] font-bold text-[#233D31]">
+                                Meong {index + 1} - {capitalizeEachWord(cat.name || "-")}
+                            </p>
+                            <div className="mt-2 flex flex-col gap-1.5">
+                                <InfoRow label="Ras" value={cat.ras} />
+                                <InfoRow label="Umur" value={cat.age} />
+                                <InfoRow label="Jenis Kelamin" value={cat.gender} />
+                                <InfoRow label="Layanan" value={serviceName} />
+                                <InfoRow label="Harga" value={priceLabel} />
                             </div>
-                        ))
-                    )}
+                        </div>
+                    ))}
                 </div>
+                )}
 
                 <hr className="border-[0.5px] border-[#E4E5DA]" />
 
@@ -200,6 +204,7 @@ export default function ConfirmAkhir({
                 <hr className="border-[0.5px] border-[#E4E5DA]" />
 
                 {/* Voucher Diskon */}
+                {hasCats && (
                 <VoucherInput
                     values={vouchers}
                     onChange={setVouchers}
@@ -207,28 +212,33 @@ export default function ConfirmAkhir({
                     statuses={statusVoucher}
                     hasil={validasiVoucher.hasil}
                 />
+                )}
 
                 <hr className="border-[0.5px] border-[#E4E5DA]" />
 
 
                 {/* Rincian harga */}
                 <div className="flex flex-col gap-2">
+                    {hasCats && (
                     <div className="flex justify-between gap-3">
                         <span className="font-dmsans text-[12px] text-[#737A70]">
                             Grooming ({catRows.length} kucing)
                         </span>
                         <span className="font-dmsans text-[13px] text-[#233D31]">{formatRupiah(groomingTotal)}</span>
                     </div>
+                    )}
                     <div className="flex justify-between gap-3">
                         <span className="font-dmsans text-[12px] text-[#737A70]">
                             Jasa titip ({jastip?.totalBarang ?? 0} barang)
                         </span>
                         <span className="font-dmsans text-[13px] text-[#233D31]">{formatRupiah(jastipTotal)}</span>
                     </div>
+                    {hasCats && (
                     <div className="flex justify-between gap-3">
                         <span className="font-dmsans text-[12px] text-[#737A70]">Ongkir</span>
                         <span className="font-dmsans text-[13px] text-[#233D31]">{formatRupiah(ongkir)}</span>
                     </div>
+                    )}
                     <div className="flex justify-between gap-3">
                         <span className="font-dmsans text-[12px] font-bold text-[#233D31]">Subtotal</span>
                         <span className="font-dmsans text-[13px] font-bold text-[#233D31]">{formatRupiah(subtotal)}</span>
@@ -271,7 +281,7 @@ export default function ConfirmAkhir({
                 <button
                     type="button"
                     onClick={() => { void handleBuatQris() }}
-                    disabled={isSubmitting || voucherBelumValid || !selectedDate || cats.length === 0}
+                    disabled={isSubmitting || (hasCats && voucherBelumValid) || !canSubmit}
                     className="h-[50] rounded-full bg-green-800 font-dmsans text-white hover:bg-green-900 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
                 >
                     {isSubmitting ? "Menyimpan data..." : "Buat QRIS Sekarang"}

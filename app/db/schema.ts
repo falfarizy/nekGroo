@@ -48,6 +48,7 @@ export const jenisGroomingType = pgEnum("jenis_grooming_type", [
 ]);
 
 export const statusBookingType = pgEnum("status_booking_type", [
+  "pending",
   "scheduled",
   "canceled",
 ]);
@@ -80,8 +81,10 @@ export const metodePembayaranType = pgEnum("metode_pembayaran_type", [
 ]);
 
 export const statusPembayaranType = pgEnum("status_pembayaran_type", [
-  "Paid",
   "unpaid",
+  "waiting_verification",
+  "Paid",
+  "rejected",
 ]);
 
 // ---------------------------------------------------------------------------
@@ -201,12 +204,20 @@ export const booking = pgTable(
     // Kolom baru untuk kuota 6 slot/hari.
     slot: smallint("slot").notNull(),
 
-    status: statusBookingType("status").notNull().default("scheduled"),
+    status: statusBookingType("status").notNull().default("pending"),
+
+    // Satu pembayaran QRIS bisa mencakup beberapa booking (satu per kucing).
+    idPembayaran: integer("idpembayaran"),
+
     isReschedule: boolean("is_reschedule").default(false),
     alasanReschedule: varchar("alasan_reschedule", { length: 255 }),
   },
   (t) => [
-    uniqueIndex("booking_jadwal_slot_unique").on(t.jadwal, t.slot),
+    // Slot hanya dikunci oleh booking aktif. Booking yang dibatalkan
+    // membebaskan slotnya sehingga bisa dipakai kembali.
+    uniqueIndex("booking_jadwal_slot_unique")
+      .on(t.jadwal, t.slot)
+      .where(sql`${t.status} in ('pending', 'scheduled')`),
     check("booking_slot_check", sql`${t.slot} between 1 and 6`),
   ],
 );
@@ -416,12 +427,10 @@ export const detailVoucher = pgTable("detail_voucher", {
 export const pembayaran = pgTable("pembayaran", {
   idPembayaran: serial("idpembayaran").primaryKey(),
 
-  idBooking: integer("idbooking")
-    .notNull()
-    .references(() => booking.idBooking, {
-      onUpdate: "cascade",
-      onDelete: "restrict",
-    }),
+  idBooking: integer("idbooking").references(() => booking.idBooking, {
+    onUpdate: "cascade",
+    onDelete: "restrict",
+  }),
 
   // Kolom baru: satu pembayaran bisa menagit booking + jastip.
   idJastip: integer("idjastip").references(() => jastip.idJastip, {

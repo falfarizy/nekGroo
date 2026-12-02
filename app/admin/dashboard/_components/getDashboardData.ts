@@ -106,7 +106,11 @@ export async function getDashboardData(): Promise<DashboardData> {
 
   const bookings: BookingTerbaruItem[] = bookingTerbaru.map(item => {
     const payment =
-      payments.find(payment => payment.idBooking === item.idBooking) ?? null
+      payments.find(
+        payment =>
+          payment.idBooking === item.idBooking ||
+          item.idPembayaran === payment.idPembayaran
+      ) ?? null
 
     const jastipItems = payment?.idJastip
       ? jastipDetails.filter(

@@ -22,6 +22,7 @@ export default function BookingPage() {
       <BookingStats
         bookings={page.bookings}
         activeCount={page.activeCount}
+        pendingCount={page.pendingCount}
         todayCount={page.todayCount}
         cancelledCount={page.cancelledCount}
       />
@@ -30,11 +31,14 @@ export default function BookingPage() {
         search={page.search}
         setSearch={page.setSearch}
         fetchError={page.fetchError}
+        verificationError={page.verificationError}
         fetching={page.fetching}
         filtered={page.filtered}
         bookings={page.bookings}
         setSelected={page.setSelected}
         setError={page.setError}
+        onVerify={page.handleVerify}
+        verifyingId={page.verifyingId}
       />
 
       {page.selected && (

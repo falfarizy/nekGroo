@@ -81,7 +81,8 @@ export function useJastipPage() {
     setForm({
       namaBarang: product.namaBarang || "",
       harga: String(product.harga),
-      stok: String(product.stok)
+      stok: String(product.stok),
+      gambar: product.gambar || "",
     })
 
     setError("")
@@ -124,12 +125,14 @@ export function useJastipPage() {
             ? {
                 idBarangJastip: editingId,
                 harga: Number(form.harga),
-                stok: Number(form.stok)
+                stok: Number(form.stok),
+                gambar: form.gambar.trim() || null,
               }
             : {
                 namaBarang: form.namaBarang.trim(),
                 harga: Number(form.harga),
-                stok: Number(form.stok)
+                stok: Number(form.stok),
+                gambar: form.gambar.trim() || null,
               }
         )
       })

@@ -1,4 +1,4 @@
-import { and, eq, gte, lte, sql } from "drizzle-orm";
+import { and, gte, inArray, lte, sql } from "drizzle-orm";
 
 import { MAX_SLOT_PER_DAY } from "@/app/(site)/appointment/_components/jadwal/calendar/constants";
 import { db } from "@/app/db/drizzle";
@@ -53,7 +53,7 @@ export async function GET(request: Request) {
             .from(booking)
             .where(
                 and(
-                    eq(booking.status, "scheduled"),
+                    inArray(booking.status, ["pending", "scheduled"]),
                     gte(booking.jadwal, from),
                     lte(booking.jadwal, to),
                 ),

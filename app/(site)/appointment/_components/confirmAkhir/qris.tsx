@@ -8,10 +8,11 @@ import { formatRupiah } from "../jastip/_components/listBarang"
 
 interface QrisProps {
     result: AppointmentResult
+    phone: string
     onBack?: () => void
 }
 
-export default function Qris({ result, onBack }: QrisProps) {
+export default function Qris({ result, phone, onBack }: QrisProps) {
     // Nominal QRIS selalu mengikuti total akhir dari server.
     const qrisPayload = useMemo(
         () => buatQrisDinamis(result.totalPembayaran),
@@ -20,11 +21,15 @@ export default function Qris({ result, onBack }: QrisProps) {
     const [qrDataUrl, setQrDataUrl] = useState("")
     const [qrError, setQrError] = useState<string | null>(null)
     const [sudahDisalin, setSudahDisalin] = useState(false)
+    const [sudahLapor, setSudahLapor] = useState(false)
+    const [sedangMelapor, setSedangMelapor] = useState(false)
+    const [laporError, setLaporError] = useState<string | null>(null)
+
+    console.log("Total pembayaran:", result.totalPembayaran)
+    console.log("Payload QRIS:", qrisPayload)
 
     useEffect(() => {
         let aktif = true
-        setQrDataUrl("")
-        setQrError(null)
 
         QRCode.toDataURL(qrisPayload, {
             width: 240,
@@ -43,6 +48,42 @@ export default function Qris({ result, onBack }: QrisProps) {
             aktif = false
         }
     }, [qrisPayload])
+
+    async function handleLaporPembayaran() {
+        if (sedangMelapor || sudahLapor) return
+
+        setSedangMelapor(true)
+        setLaporError(null)
+
+        try {
+            const response = await fetch("/api/appointment/payment", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    idPembayaran: result.idPembayaran,
+                    phone,
+                }),
+            })
+            const data: unknown = await response.json().catch(() => null)
+
+            if (!response.ok) {
+                const message =
+                    data && typeof data === "object" && "error" in data &&
+                    typeof (data as { error?: unknown }).error === "string"
+                        ? (data as { error: string }).error
+                        : "Gagal melaporkan pembayaran"
+                throw new Error(message)
+            }
+
+            setSudahLapor(true)
+        } catch (error) {
+            setLaporError(
+                error instanceof Error ? error.message : "Gagal melaporkan pembayaran",
+            )
+        } finally {
+            setSedangMelapor(false)
+        }
+    }
 
     return (
         <div className="flex flex-col px-6 py-8">
@@ -74,14 +115,45 @@ export default function Qris({ result, onBack }: QrisProps) {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                    <div className="flex justify-between gap-4">
-                        <span className="font-dmsans text-[12px] text-[#737A70]">ID Booking</span>
-                        <span className="font-dmsans text-[13px] text-[#233D31]">{result.idBooking}</span>
-                    </div>
+                    {result.idBooking != null && (
+                        <div className="flex justify-between gap-4">
+                            <span className="font-dmsans text-[12px] text-[#737A70]">ID Booking</span>
+                            <span className="font-dmsans text-[13px] text-[#233D31]">{result.idBooking}</span>
+                        </div>
+                    )}
                     <div className="flex justify-between gap-4">
                         <span className="font-dmsans text-[12px] text-[#737A70]">ID Pembayaran</span>
                         <span className="font-dmsans text-[13px] text-[#233D31]">{result.idPembayaran}</span>
                     </div>
+                </div>
+
+                <div className="flex flex-col gap-3">
+                    <p className="font-dmsans text-[12px] leading-5 text-[#737A70]">
+                        Setelah pembayaran berhasil, laporkan statusnya agar admin dapat memverifikasi.
+                        Jadwal Anda akan aktif setelah verifikasi selesai.
+                    </p>
+
+                    {sudahLapor ? (
+                        <div className="rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 font-dmsans text-[12px] text-amber-800">
+                            Pembayaran dilaporkan. Status booking Anda sekarang menunggu verifikasi admin.
+                        </div>
+                    ) : (
+                        <>
+                            {laporError && (
+                                <p className="rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 font-dmsans text-[12px] text-red-700">
+                                    {laporError}
+                                </p>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => { void handleLaporPembayaran() }}
+                                disabled={sedangMelapor}
+                                className="h-[50] rounded-full bg-green-800 font-dmsans text-white hover:bg-green-900 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:hover:bg-gray-400"
+                            >
+                                {sedangMelapor ? "Mengirim laporan..." : "Saya Sudah Bayar"}
+                            </button>
+                        </>
+                    )}
                 </div>
             </div>
         </div>
