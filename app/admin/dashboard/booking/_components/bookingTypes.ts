@@ -21,11 +21,13 @@ export type Booking = {
         idPembayaran?: number
         status: string
         totalHarga: number | string
+        waktuPembayaran?: string | Date | null
       }[]
     | {
         idPembayaran?: number
         status: string
         totalHarga: number | string
+        waktuPembayaran?: string | Date | null
       }
     | null
 }

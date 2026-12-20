@@ -1,19 +1,27 @@
 import { AlertCircle, CheckCircle2, Inbox, LoaderCircle } from "lucide-react"
+import AdminPagination from "@/app/admin/_components/AdminPagination"
+import AdminSearchInput from "@/app/admin/_components/AdminSearchInput"
+import AdminTableHeader from "@/app/admin/_components/AdminTableHeader"
 import { filters, formatDate } from "./pengajuanTypes"
 import JenisBadge from "./JenisBadge"
 import StatusBadge from "./StatusBadge"
 
-export default function PengajuanTable({ filter, setFilter, counts, fetchError, success, fetching, filtered, items, openReview }: { filter: import("./pengajuanTypes").Filter; setFilter: (value: import("./pengajuanTypes").Filter) => void; counts: { pending: number; disetujui: number; ditolak: number }; fetchError: string; success: string; fetching: boolean; filtered: import("./pengajuanTypes").Pengajuan[]; items: import("./pengajuanTypes").Pengajuan[]; openReview: (item: import("./pengajuanTypes").Pengajuan, nextAction: import("./pengajuanTypes").ReviewAction) => void }) {
+export default function PengajuanTable({ filter, setFilter, search, setSearch, counts, fetchError, success, fetching, filtered, pageItems, page, totalPages, setPage, openReview }: { filter: import("./pengajuanTypes").Filter; setFilter: (value: import("./pengajuanTypes").Filter) => void; search: string; setSearch: (value: string) => void; counts: { pending: number; disetujui: number; ditolak: number }; fetchError: string; success: string; fetching: boolean; filtered: import("./pengajuanTypes").Pengajuan[]; pageItems: import("./pengajuanTypes").Pengajuan[]; page: number; totalPages: number; setPage: (page: number) => void; openReview: (item: import("./pengajuanTypes").Pengajuan, nextAction: import("./pengajuanTypes").ReviewAction) => void }) {
   return (
             <section className="overflow-hidden rounded-2xl border border-[#E9E5D9] bg-white shadow-sm">
-                <div className="flex flex-col gap-4 border-b border-[#E9E5D9] p-5 sm:p-6">
-                    <div>
-                        <h2 className="font-serif text-xl text-[#214B36]">Daftar Pengajuan</h2>
-                        <p className="mt-1 text-sm text-gray-400">
-                            Pengajuan terbaru ditampilkan lebih dulu.
-                        </p>
-                    </div>
+                <AdminTableHeader
+                    title="Daftar Pengajuan"
+                    description="Pengajuan terbaru ditampilkan lebih dulu."
+                >
+                    <AdminSearchInput
+                        value={search}
+                        onChange={setSearch}
+                        placeholder="Cari pelanggan, telepon, atau ID pengajuan..."
+                        className="w-full sm:w-80"
+                    />
+                </AdminTableHeader>
 
+                <div className="border-b border-[#E9E5D9] p-5 sm:p-6">
                     <div className="flex flex-wrap gap-2">
                         {filters.map((item) => (
                             <button
@@ -79,7 +87,7 @@ export default function PengajuanTable({ filter, setFilter, counts, fetchError, 
                                     </td>
                                 </tr>
                             ) : (
-                                filtered.map((item) => (
+                                pageItems.map((item) => (
                                     <tr
                                         key={item.idPengajuan}
                                         className="border-t border-[#F0EEE7] transition-colors hover:bg-[#FAFAF8]"
@@ -154,7 +162,7 @@ export default function PengajuanTable({ filter, setFilter, counts, fetchError, 
                                 ))
                             )}
 
-                            {!fetching && filtered.length === 0 && (
+                            {!fetching && pageItems.length === 0 && (
                                 <tr>
                                     <td colSpan={7} className="p-16 text-center">
                                         <div className="flex flex-col items-center gap-3">
@@ -175,11 +183,13 @@ export default function PengajuanTable({ filter, setFilter, counts, fetchError, 
                     </table>
                 </div>
 
-                <div className="border-t border-[#E9E5D9] bg-[#FAFAF8] px-5 py-4">
-                    <p className="text-xs text-gray-400">
-                        Menampilkan {filtered.length} dari {items.length} pengajuan
-                    </p>
-                </div>
+                <AdminPagination
+                    page={page}
+                    totalPages={totalPages}
+                    totalRows={filtered.length}
+                    label="pengajuan"
+                    onPageChange={setPage}
+                />
             </section>
   )
 }

@@ -24,12 +24,17 @@ export default function PengajuanPage() {
       <PengajuanTable
         filter={page.filter}
         setFilter={page.setFilter}
+        search={page.search}
+        setSearch={page.setSearch}
         counts={page.counts}
         fetchError={page.fetchError}
         success={page.success}
         fetching={page.fetching}
         filtered={page.filtered}
-        items={page.items}
+        pageItems={page.pageItems}
+        page={page.page}
+        totalPages={page.totalPages}
+        setPage={page.setPage}
         openReview={page.openReview}
       />
 

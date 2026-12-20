@@ -1,6 +1,6 @@
 "use client";
 
-import { Package, ShoppingBag, Wallet } from "lucide-react";
+import { Package, RefreshCw, ShoppingBag, Wallet } from "lucide-react";
 import JastipOrdersTable from "./_components/JastipOrdersTable";
 import { formatRupiah } from "./_components/types";
 import { useJastipOrdersPage } from "./_components/useJastipOrdersPage";
@@ -33,6 +33,15 @@ export default function JastipOrdersPage() {
           <h1 className="text-3xl sm:text-4xl font-serif text-[#214B36] mt-2">Pesanan Jastip</h1>
           <p className="text-sm text-gray-500 mt-2">Lihat dan verifikasi pesanan jastip pelanggan.</p>
         </div>
+
+        <button
+          onClick={() => void page.loadOrders()}
+          disabled={page.fetching}
+          className="inline-flex items-center justify-center gap-2 border border-[#E9E5D9] bg-white px-4 py-3 rounded-xl text-sm text-[#286044] hover:bg-[#F7F5EC] transition disabled:opacity-50"
+        >
+          <RefreshCw size={16} className={page.fetching ? "animate-spin" : ""} />
+          Refresh Data
+        </button>
       </header>
 
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -47,7 +56,10 @@ export default function JastipOrdersPage() {
         fetchError={page.fetchError}
         fetching={page.fetching}
         filtered={page.filtered}
-        orders={page.orders}
+        pageItems={page.pageItems}
+        page={page.page}
+        totalPages={page.totalPages}
+        setPage={page.setPage}
         loadOrders={page.loadOrders}
         verifyingId={page.verifyingId}
         onVerify={page.handleVerify}

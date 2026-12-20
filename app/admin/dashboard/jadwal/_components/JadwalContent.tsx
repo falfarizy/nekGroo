@@ -3,7 +3,7 @@ import { getJadwalData } from "./getJadwalData"
 import JadwalBanner from "./JadwalBanner"
 import JadwalHeader from "./JadwalHeader"
 import JadwalStats from "./JadwalStats"
-import JadwalTable from "./JadwalTable"
+import JadwalTableClient from "./JadwalTableClient"
 
 export default async function JadwalContent() {
   const { today, bookings, bookingData, todayBookings, upcomingBookings, closedDates, closureData } =
@@ -23,7 +23,7 @@ export default async function JadwalContent() {
 
       <JadwalBanner todayBookings={todayBookings} />
 
-      <JadwalTable
+      <JadwalTableClient
         bookings={bookings}
         bookingData={bookingData}
         closedDates={closedDates}

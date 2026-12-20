@@ -66,7 +66,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       .select()
       .from(booking)
       .orderBy(desc(booking.jadwal))
-      .limit(5),
+      .limit(10),
 
     db
       .select()

@@ -1,7 +1,9 @@
 import { and, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 
 import { getTxDb } from "@/app/db/transaction";
-import { booking, jastip, pelanggan, pembayaran } from "@/app/db/schema";
+import { booking, detailBooking, jastip, kucing, pelanggan, pembayaran, voucher } from "@/app/db/schema";
+import type { LoyaltyVoucherNotice } from "@/app/lib/pengajuan/types";
+import { getLoyaltyVouchersForBookings } from "@/app/lib/voucher/loyalty";
 
 export class PaymentError extends Error {
     constructor(
@@ -169,6 +171,97 @@ export async function reportPayment(input: unknown): Promise<{ idPembayaran: num
     }
 }
 
+// Status pembayaran yang dipakai halaman user untuk mendeteksi verifikasi
+// admin secara realtime (tanpa refresh). Nomor telepon tetap diverifikasi agar
+// ID pembayaran yang mudah ditebak tidak membocorkan data orang lain.
+export interface ClientPaymentStatus {
+    idPembayaran: number;
+    statusPembayaran: "unpaid" | "waiting_verification" | "Paid" | "rejected";
+    statusBooking: "pending" | "scheduled" | "canceled" | null;
+    loyaltyVouchers: LoyaltyVoucherNotice[];
+}
+
+export async function getClientPaymentStatus(
+    input: unknown,
+): Promise<ClientPaymentStatus> {
+    if (!isRecord(input)) throw badRequest("Data pencarian tidak valid");
+
+    const idPembayaran = parsePositiveId(input.idPembayaran, "ID pembayaran");
+    const phone = readPhone(input.phone);
+    const db = getTxDb();
+
+    const [payRow] = await db
+        .select({
+            statusPembayaran: pembayaran.status,
+            idBooking: pembayaran.idBooking,
+            idJastip: pembayaran.idJastip,
+        })
+        .from(pembayaran)
+        .where(eq(pembayaran.idPembayaran, idPembayaran))
+        .limit(1);
+
+    if (!payRow) throw notFound("Pembayaran tidak ditemukan.");
+
+    const bookings = await db
+        .select({
+            idBooking: booking.idBooking,
+            status: booking.status,
+        })
+        .from(booking)
+        .where(
+            or(
+                eq(booking.idPembayaran, idPembayaran),
+                payRow.idBooking
+                    ? eq(booking.idBooking, payRow.idBooking)
+                    : sql`false`,
+            ),
+        );
+
+    let ownerPhone: string | null = null;
+    if (bookings.length > 0) {
+        const [b] = await db
+            .select({ phone: pelanggan.phone })
+            .from(booking)
+            .innerJoin(pelanggan, eq(booking.idPelanggan, pelanggan.idPelanggan))
+            .where(
+                inArray(
+                    booking.idBooking,
+                    bookings.map((item) => item.idBooking),
+                ),
+            )
+            .limit(1);
+        ownerPhone = b?.phone ?? null;
+    }
+
+    if (!ownerPhone && payRow.idJastip) {
+        const [j] = await db
+            .select({ phone: pelanggan.phone })
+            .from(jastip)
+            .innerJoin(pelanggan, eq(jastip.idPelanggan, pelanggan.idPelanggan))
+            .where(eq(jastip.idJastip, payRow.idJastip))
+            .limit(1);
+        ownerPhone = j?.phone ?? null;
+    }
+
+    if (!ownerPhone || ownerPhone !== phone) {
+        throw notFound("Pembayaran tidak ditemukan. Periksa ID pembayaran dan nomor telepon Anda.");
+    }
+
+    const loyaltyVouchers =
+        payRow.statusPembayaran === "Paid"
+            ? await getLoyaltyVouchersForBookings(
+                  bookings.map((item) => item.idBooking),
+              )
+            : [];
+
+    return {
+        idPembayaran,
+        statusPembayaran: payRow.statusPembayaran as ClientPaymentStatus["statusPembayaran"],
+        statusBooking: (bookings[0]?.status ?? null) as ClientPaymentStatus["statusBooking"],
+        loyaltyVouchers,
+    };
+}
+
 // Verifikasi admin: booking baru menjadi "scheduled" setelah pembayaran
 // dinyatakan Paid. Penolakan mengembalikan slot yang dipesan.
 export async function verifyPayment(input: unknown): Promise<{
@@ -278,6 +371,41 @@ export async function verifyPayment(input: unknown): Promise<{
                     .update(pembayaran)
                     .set({ status: "Paid" })
                     .where(eq(pembayaran.idPembayaran, idPembayaran));
+
+                // Hitung kunjungan grooming per kucing; setiap kelipatan 10 dapat voucher otomatis.
+                const detailRows = await tx
+                    .select({ idKucing: detailBooking.idKucing })
+                    .from(detailBooking)
+                    .where(inArray(detailBooking.idBooking, idBookings));
+
+                const catIds = [...new Set(detailRows.map((row) => row.idKucing))];
+                for (const idKucing of catIds) {
+                    const [updatedCat] = await tx
+                        .update(kucing)
+                        .set({ hitungKunjungan: sql`coalesce(${kucing.hitungKunjungan}, 0) + 1` })
+                        .where(eq(kucing.idKucing, idKucing))
+                        .returning({ hitungKunjungan: kucing.hitungKunjungan });
+
+                    const count = Number(updatedCat?.hitungKunjungan ?? 0);
+                    if (count > 0 && count % 10 === 0) {
+                        const kodeVoucher = `LOYAL${count}-KUCING${idKucing}`;
+                        const [existingVoucher] = await tx
+                            .select({ idVoucher: voucher.idVoucher })
+                            .from(voucher)
+                            .where(eq(voucher.kodeVoucher, kodeVoucher))
+                            .limit(1);
+
+                        if (!existingVoucher) {
+                            await tx.insert(voucher).values({
+                                idKucing,
+                                kodeVoucher,
+                                status: "unused",
+                                tipeDiskon: "persen",
+                                nilaiDiskon: 100,
+                            });
+                        }
+                    }
+                }
 
                 return {
                     idPembayaran,
