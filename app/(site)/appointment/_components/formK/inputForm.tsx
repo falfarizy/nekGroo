@@ -53,7 +53,7 @@ export default function InputForm({
                     id={id} 
                     value={value} 
                     onChange={onChange} 
-                    className="border-[1] border-gray-400 rounded-[10px] h-[50] px-4">
+                    className="w-full border border-gray-400 rounded-[10px] h-[50px] px-4">
 
                     <option value="" disabled>
                         {placeholder || `-- Pilih ${label} --`}
@@ -78,7 +78,7 @@ export default function InputForm({
                     value={value}
                     onChange={onChange}
                     rows={rows}
-                    className="border-[1] border-gray-400 rounded-[10px] px-4 py-3 resize-none overflow-hidden leading-6"/>) :
+                    className="w-full border border-gray-400 rounded-[10px] px-4 py-3 resize-none overflow-hidden leading-6"/>) :
                 (<input 
                     type={type} 
                     name={name} 
@@ -86,7 +86,7 @@ export default function InputForm({
                     placeholder={placeholder} 
                     value={value}
                     onChange={onChange}
-                    className="border-[1] border-gray-400 rounded-[10px] h-[50] px-4"/>)
+                    className="w-full border border-gray-400 rounded-[10px] h-[50px] px-4"/>)
             }
         </div>
     )

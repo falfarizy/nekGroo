@@ -41,23 +41,33 @@ export function FloatingMenu() {
   return (
     <div ref={menuRef} className="relative inline-block text-left">
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex h-10 items-center gap-2 rounded-lg py-2 text-sm font-medium text-gray-700 shadow-sm transition-colors dark:text-gray-200"
+        aria-label="Buka menu navigasi"
+        className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors ${
+          isOpen
+            ? 'bg-[#DDEA9D] text-[#1D4734]'
+            : 'bg-white/10 text-white hover:bg-white/20'
+        }`}
         aria-expanded={isOpen}
       >
         <svg
-          className={`h-4 w-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+          className="h-4 w-4"
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
         >
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+          {isOpen ? (
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          ) : (
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7h16M4 12h16M4 17h16" />
+          )}
         </svg>
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 bottom-full z-50 mb-2 w-48 rounded-xl border border-gray-100 bg-white/95 p-2 shadow-xl backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/95">
-          <ul className="space-y-1">
+        <div className="absolute right-0 bottom-full z-50 mb-3 w-48 rounded-2xl border border-white/15 bg-[#1D4734]/95 p-2 shadow-2xl backdrop-blur-md">
+          <ul className="space-y-1 font-dmsans">
             {items.map((item, index) => {
               const isActive = pathname === item.href
 
@@ -66,10 +76,10 @@ export function FloatingMenu() {
                   <Link
                     href={item.href}
                     onClick={() => setIsOpen(false)}
-                    className={`block rounded-lg px-3 py-2 text-sm font-medium capitalize transition-colors ${
+                    className={`block rounded-xl px-3.5 py-2 text-sm capitalize transition-colors ${
                       isActive
-                        ? 'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400'
-                        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-800'
+                        ? 'bg-[#DDEA9D] font-bold text-[#1D4734]'
+                        : 'font-medium text-stone-100 hover:bg-white/10 hover:text-white'
                     }`}
                   >
                     {item.name}
