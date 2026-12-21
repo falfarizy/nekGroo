@@ -1,13 +1,17 @@
 import { and, asc, eq, gte } from "drizzle-orm"
 import { connection } from "next/server"
 
+import type { BookingTerbaruItem } from "@/app/admin/dashboard/booking/_components/types"
 import { db } from "@/app/db"
 import {
+  barangJastip,
   booking,
   detailBooking,
+  detailJastip,
   grooming,
   kucing,
   pelanggan,
+  pembayaran,
   penutupanToko
 } from "@/app/db/schema"
 import { getClosureDates } from "@/app/lib/store-availability"
@@ -16,12 +20,12 @@ import { getTodayDate } from "./jadwalUtils"
 export async function getJadwalData() {
   await connection()
 
-  const [bookings, customers, details, closures] = await Promise.all([
+  const [bookings, customers, details, payments, jastipDetails, closures] = await Promise.all([
     db
       .select()
       .from(booking)
       .where(eq(booking.status, "scheduled"))
-      .orderBy(asc(booking.jadwal)),
+      .orderBy(asc(booking.jadwal), asc(booking.slot)),
 
     db.select().from(pelanggan),
 
@@ -41,6 +45,19 @@ export async function getJadwalData() {
         eq(detailBooking.idGrooming, grooming.idGrooming)
       ),
 
+    db.select().from(pembayaran),
+
+    db
+      .select({
+        detail: detailJastip,
+        barang: barangJastip
+      })
+      .from(detailJastip)
+      .leftJoin(
+        barangJastip,
+        eq(detailJastip.idBarangJastip, barangJastip.idBarangJastip)
+      ),
+
     db
       .select()
       .from(penutupanToko)
@@ -55,23 +72,59 @@ export async function getJadwalData() {
 
   const today = getTodayDate()
 
-  const bookingData = bookings.map(item => ({
-    ...item,
-    bookingCode: `BK-${String(item.idBooking).padStart(4, "0")}`,
+  const bookingData: BookingTerbaruItem[] = bookings.map(item => {
+    const payment =
+      payments.find(
+        payment =>
+          payment.idBooking === item.idBooking ||
+          item.idPembayaran === payment.idPembayaran
+      ) ?? null
 
-    pelanggan:
-      customers.find(
-        customer => customer.idPelanggan === item.idPelanggan
-      ) ?? null,
+    const jastipItems = payment?.idJastip
+      ? jastipDetails.filter(
+          detail => detail.detail.idJastip === payment.idJastip
+        )
+      : []
 
-    detailBooking: details
-      .filter(detail => detail.detail.idBooking === item.idBooking)
-      .map(detail => ({
-        ...detail.detail,
-        kucing: detail.kucing,
-        grooming: detail.grooming
+    return {
+      idBooking: item.idBooking,
+      bookingCode: `BK-${String(item.idBooking).padStart(4, "0")}`,
+      jadwal: item.jadwal,
+      slot: item.slot,
+      status: item.status,
+      isReschedule: item.isReschedule,
+      alasanReschedule: item.alasanReschedule,
+      pelanggan:
+        customers.find(
+          customer => customer.idPelanggan === item.idPelanggan
+        ) ?? null,
+      detailBooking: details
+        .filter(detail => detail.detail.idBooking === item.idBooking)
+        .map(detail => ({
+          idDetailBooking: detail.detail.idDetailBooking,
+          kategoriUmur: detail.detail.kategoriUmur,
+          hargaLayanan: detail.detail.hargaLayanan,
+          kucing: detail.kucing,
+          grooming: detail.grooming
+        })),
+      pembayaran: payment
+        ? {
+            totalHarga: payment.totalHarga,
+            jumlahDiskon: payment.jumlahDiskon,
+            hargaSetelahDiskon: payment.hargaSetelahDiskon,
+            metodePembayaran: payment.metodePembayaran,
+            status: payment.status
+          }
+        : null,
+      jastip: jastipItems.map(item => ({
+        idDetailJastip: item.detail.idDetailJastip,
+        kode: item.barang?.kode ?? "-",
+        namaBarang: item.barang?.namaBarang ?? "Barang tidak ditemukan",
+        jumlah: item.detail.jumlah,
+        subtotal: item.detail.subtotal
       }))
-  }))
+    }
+  })
 
   const todayBookings = bookingData.filter(
     item => item.jadwal === today

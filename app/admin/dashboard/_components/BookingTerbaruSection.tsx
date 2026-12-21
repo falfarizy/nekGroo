@@ -13,11 +13,11 @@ export default function BookingTerbaruSection({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-6 border-b border-[#EEECE5]">
         <div>
           <h2 className="text-xl font-serif text-[#214B36]">
-            Booking Terbaru
+            Semua Data Booking
           </h2>
 
           <p className="text-sm text-[#929B92] mt-1">
-            Ringkasan lima pemesanan terbaru.
+            Menampilkan seluruh data pemesanan yang tercatat.
           </p>
         </div>
 
@@ -27,7 +27,7 @@ export default function BookingTerbaruSection({
         </div>
       </div>
 
-      <BookingTerbaru bookings={bookings} />
+      <BookingTerbaru bookings={bookings} pageSize={10} />
 
       <div className="flex items-center justify-between gap-3 p-5 border-t border-[#EEECE5] bg-[#FCFBF8]">
         <p className="text-xs text-[#929B92]">

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/app/db"
-import { booking, pelanggan, detailBooking, kucing, grooming, pembayaran, pengajuanBooking } from "@/app/db/schema"
+import { booking, pelanggan, detailBooking, detailJastip, barangJastip, kucing, grooming, pembayaran, pengajuanBooking } from "@/app/db/schema"
 import { getSession } from "@/app/lib/auth"
 import { and, eq, asc } from "drizzle-orm"
 
@@ -38,25 +38,52 @@ export async function GET() {
       )
 
     const payments = await db.select().from(pembayaran)
+    const jastipDetails = await db
+      .select({
+        detail: detailJastip,
+        barang: barangJastip
+      })
+      .from(detailJastip)
+      .leftJoin(
+        barangJastip,
+        eq(detailJastip.idBarangJastip, barangJastip.idBarangJastip)
+      )
 
-    const result = bookings.map(item => ({
-      ...item,
-      pelanggan: customers.find(
-        customer => customer.idPelanggan === item.idPelanggan
-      ) ?? null,
-      detailBooking: details
-        .filter(detail => detail.detail.idBooking === item.idBooking)
-        .map(detail => ({
-          ...detail.detail,
-          kucing: detail.kucing,
-          grooming: detail.grooming
-        })),
-      pembayaran: payments.filter(
+    const result = bookings.map(item => {
+      const bookingPayments = payments.filter(
         payment =>
           payment.idBooking === item.idBooking ||
           item.idPembayaran === payment.idPembayaran
       )
-    }))
+      const primaryPayment = bookingPayments[0] ?? null
+      const jastipItems = primaryPayment?.idJastip
+        ? jastipDetails.filter(
+            detail => detail.detail.idJastip === primaryPayment.idJastip
+          )
+        : []
+
+      return {
+        ...item,
+        pelanggan: customers.find(
+          customer => customer.idPelanggan === item.idPelanggan
+        ) ?? null,
+        detailBooking: details
+          .filter(detail => detail.detail.idBooking === item.idBooking)
+          .map(detail => ({
+            ...detail.detail,
+            kucing: detail.kucing,
+            grooming: detail.grooming
+          })),
+        pembayaran: bookingPayments,
+        jastip: jastipItems.map(j => ({
+          idDetailJastip: j.detail.idDetailJastip,
+          kode: j.barang?.kode ?? "-",
+          namaBarang: j.barang?.namaBarang ?? "Barang tidak ditemukan",
+          jumlah: j.detail.jumlah,
+          subtotal: j.detail.subtotal
+        }))
+      }
+    })
 
     return NextResponse.json(result)
   } catch (error) {
