@@ -1,8 +1,10 @@
-import { CircleAlert, LoaderCircle, Package, Pencil, Plus, Search, Trash2 } from "lucide-react"
+import { CircleAlert, LoaderCircle, Package, Pencil, Plus, Trash2 } from "lucide-react"
+import AdminPagination from "@/app/admin/_components/AdminPagination"
+import AdminSearchInput from "@/app/admin/_components/AdminSearchInput"
 import { formatRupiah } from "./jastipTypes"
 import StockBadge from "./JastipStockBadge"
 
-export default function JastipTable({ search, setSearch, fetchError, fetching, filteredProducts, products, openEdit, handleDelete, deleteLoading, openCreate }: { search: string; setSearch: (value: string) => void; fetchError: string; fetching: boolean; filteredProducts: import("./jastipTypes").Product[]; products: import("./jastipTypes").Product[]; openEdit: (product: import("./jastipTypes").Product) => void; handleDelete: (id: number) => void; deleteLoading: number | null; openCreate: () => void }) {
+export default function JastipTable({ search, setSearch, fetchError, fetching, filteredProducts, pageItems, page, totalPages, setPage, openEdit, handleDelete, deleteLoading, openCreate }: { search: string; setSearch: (value: string) => void; fetchError: string; fetching: boolean; filteredProducts: import("./jastipTypes").Product[]; pageItems: import("./jastipTypes").Product[]; page: number; totalPages: number; setPage: (page: number) => void; openEdit: (product: import("./jastipTypes").Product) => void; handleDelete: (id: number) => void; deleteLoading: number | null; openCreate: () => void }) {
   return (
       <section className="bg-white border border-[#E9E5D9] rounded-2xl overflow-hidden shadow-sm">
 
@@ -17,19 +19,12 @@ export default function JastipTable({ search, setSearch, fetchError, fetching, f
             </p>
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search
-              size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Cari nama produk..."
-              className="w-full border border-[#E9E5D9] bg-[#FAFAF8] rounded-xl pl-10 pr-4 py-3 outline-none text-sm focus:ring-2 focus:ring-[#78917C]/30 focus:border-[#78917C] transition"
-            />
-          </div>
+          <AdminSearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Cari nama produk..."
+            className="w-full sm:w-80"
+          />
         </div>
 
         {fetchError && (
@@ -77,7 +72,7 @@ export default function JastipTable({ search, setSearch, fetchError, fetching, f
                     </div>
                   </td>
                 </tr>
-              ) : filteredProducts.map(product => (
+              ) : pageItems.map(product => (
                 <tr
                   key={product.idBarangJastip}
                   className="border-t border-[#F0EEE7] hover:bg-[#FAFAF8] transition-colors"
@@ -160,7 +155,7 @@ export default function JastipTable({ search, setSearch, fetchError, fetching, f
                 </tr>
               ))}
 
-              {!fetching && filteredProducts.length === 0 && (
+              {!fetching && pageItems.length === 0 && (
                 <tr>
                   <td colSpan={5} className="p-16 text-center">
                     <div className="flex flex-col items-center gap-3">
@@ -195,11 +190,13 @@ export default function JastipTable({ search, setSearch, fetchError, fetching, f
           </table>
         </div>
 
-        <div className="px-5 py-4 border-t border-[#E9E5D9] bg-[#FAFAF8]">
-          <p className="text-xs text-gray-400">
-            Menampilkan {filteredProducts.length} dari {products.length} produk
-          </p>
-        </div>
+        <AdminPagination
+          page={page}
+          totalPages={totalPages}
+          totalRows={filteredProducts.length}
+          label="produk"
+          onPageChange={setPage}
+        />
       </section>
   )
 }

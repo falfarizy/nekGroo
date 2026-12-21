@@ -1,3 +1,7 @@
+"use client"
+
+import { useState } from "react"
+
 import { formatLongDate } from "@/app/(site)/appointment/_components/jadwal/calendar/utils"
 import type { BookingLookupResult } from "@/app/lib/pengajuan/types"
 
@@ -9,6 +13,27 @@ interface BookingSummaryProps {
 export default function BookingSummary({ booking, onChange }: BookingSummaryProps) {
     const isCanceled = booking.bookingStatus === "canceled"
     const lastRequest = booking.lastRequest
+    const [copiedCode, setCopiedCode] = useState<string | null>(null)
+
+    async function handleCopy(code: string) {
+        try {
+            await navigator.clipboard.writeText(code)
+            setCopiedCode(code)
+            setTimeout(() => setCopiedCode((current) => (current === code ? null : current)), 1800)
+        } catch {
+            // Fallback for environments where Clipboard API is unavailable.
+            const textarea = document.createElement("textarea")
+            textarea.value = code
+            textarea.style.position = "fixed"
+            textarea.style.opacity = "0"
+            document.body.appendChild(textarea)
+            textarea.select()
+            document.execCommand("copy")
+            document.body.removeChild(textarea)
+            setCopiedCode(code)
+            setTimeout(() => setCopiedCode((current) => (current === code ? null : current)), 1800)
+        }
+    }
 
     return (
         <section className="flex flex-col gap-3 rounded-[18px] bg-white px-6 py-6">
@@ -57,6 +82,44 @@ export default function BookingSummary({ booking, onChange }: BookingSummaryProp
                     </span>
                 ))}
             </div>
+            {(booking.loyaltyVouchers?.length ?? 0) > 0 && (
+                <div className="flex flex-col gap-3 rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-4">
+                    <div className="flex flex-col gap-1">
+                        <p className="font-dmsans text-[13px] font-bold text-emerald-900">
+                            Selamat! Voucher loyalty tersedia
+                        </p>
+                        <p className="font-dmsans text-[12px] leading-5 text-emerald-800">
+                            Kucing ini sudah mencapai grooming ke-10. Simpan kode voucher berikut untuk dipakai saat booking grooming berikutnya.
+                        </p>
+                    </div>
+                    {booking.loyaltyVouchers.map((voucher) => (
+                        <div
+                            key={`${voucher.catName}-${voucher.kodeVoucher}`}
+                            className="flex items-center justify-between gap-3 rounded-[10px] bg-white px-3 py-3"
+                        >
+                            <div className="min-w-0">
+                                <p className="font-dmsans text-[11px] text-[#737A70]">
+                                    {voucher.catName} • grooming ke-{voucher.visitCount}
+                                </p>
+                                <p className="font-mono text-[13px] font-bold break-all text-[#233D31]">
+                                    {voucher.kodeVoucher}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => void handleCopy(voucher.kodeVoucher)}
+                                className="shrink-0 rounded-full border border-green-800 px-3 py-2 font-dmsans text-[11px] font-bold text-green-800 hover:bg-green-800 hover:text-white"
+                            >
+                                {copiedCode === voucher.kodeVoucher ? "Tersalin" : "Salin kode"}
+                            </button>
+                        </div>
+                    ))}
+                    <p className="font-dmsans text-[11px] text-emerald-800">
+                        Diskon 100% berlaku untuk layanan grooming (tidak termasuk jastip/ongkir).
+                    </p>
+                </div>
+            )}
+
             {lastRequest && !booking.pendingRequest && (
                 <p className="rounded-[10px] bg-[#F5F5F0] px-4 py-3 font-dmsans text-[12px] leading-5 text-[#737A70]">
                     Pengajuan {lastRequest.jenis === "reschedule" ? "ubah jadwal" : "pembatalan"}{" "}

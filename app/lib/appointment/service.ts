@@ -385,8 +385,27 @@ export async function createAppointment(input: unknown): Promise<AppointmentResu
                 throw new AppointmentError(500, "Gagal menyimpan data pelanggan");
             }
 
+            // Loyalty dihitung per idKucing. Kucing dengan nama sama milik nomor
+            // telepon yang sama harus memakai id yang sama agar hitungKunjungan
+            // akumulatif lintas booking (termasuk duplikat dalam satu booking).
             const insertedCatIds: number[] = [];
             for (const cat of payload.cats) {
+                const [existingCat] = await tx
+                    .select({ idKucing: kucing.idKucing })
+                    .from(kucing)
+                    .where(
+                        and(
+                            eq(kucing.idPelanggan, customerRow.idPelanggan),
+                            sql`lower(trim(${kucing.nama})) = lower(trim(${cat.name}))`,
+                        ),
+                    )
+                    .limit(1);
+
+                if (existingCat) {
+                    insertedCatIds.push(existingCat.idKucing);
+                    continue;
+                }
+
                 const [catRow] = await tx
                     .insert(kucing)
                     .values({
@@ -514,6 +533,10 @@ export async function createAppointment(input: unknown): Promise<AppointmentResu
             let totalDiskon = 0;
 
             if (payload.vouchers.length > 0) {
+                if (groomingTotal <= 0) {
+                    throw badRequest("Voucher hanya dapat digunakan untuk layanan grooming");
+                }
+
                 const voucherRows = await tx
                     .select()
                     .from(voucher)
@@ -537,9 +560,10 @@ export async function createAppointment(input: unknown): Promise<AppointmentResu
                         throw conflict(`Voucher ${code} sudah digunakan`);
                     }
 
+                    // Diskon voucher hanya berlaku untuk biaya grooming (bukan jastip/ongkir).
                     const nominal =
                         row.tipeDiskon === "persen"
-                            ? Math.floor((subtotal * row.nilaiDiskon) / 100)
+                            ? Math.floor((groomingTotal * row.nilaiDiskon) / 100)
                             : row.nilaiDiskon;
 
                     applied.push({
@@ -551,7 +575,7 @@ export async function createAppointment(input: unknown): Promise<AppointmentResu
 
                 totalDiskon = Math.min(
                     applied.reduce((total, item) => total + item.nominal, 0),
-                    subtotal,
+                    groomingTotal,
                 );
 
                 for (const item of applied) {

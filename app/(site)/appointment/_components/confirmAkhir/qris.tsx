@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import QRCode from "qrcode"
 import type { AppointmentResult } from "@/app/lib/appointment/types"
 import { buatQrisDinamis } from "@/app/lib/qris/qris"
+import { watchVoucherPayment } from "@/app/(site)/_components/voucherNotifier"
 import { formatRupiah } from "../jastip/_components/listBarang"
 
 interface QrisProps {
@@ -12,7 +13,7 @@ interface QrisProps {
     onBack?: () => void
 }
 
-export default function Qris({ result, phone, onBack }: QrisProps) {
+export default function Qris({ result, phone }: QrisProps) {
     // Nominal QRIS selalu mengikuti total akhir dari server.
     const qrisPayload = useMemo(
         () => buatQrisDinamis(result.totalPembayaran),
@@ -20,13 +21,18 @@ export default function Qris({ result, phone, onBack }: QrisProps) {
     )
     const [qrDataUrl, setQrDataUrl] = useState("")
     const [qrError, setQrError] = useState<string | null>(null)
-    const [sudahDisalin, setSudahDisalin] = useState(false)
     const [sudahLapor, setSudahLapor] = useState(false)
     const [sedangMelapor, setSedangMelapor] = useState(false)
     const [laporError, setLaporError] = useState<string | null>(null)
 
     console.log("Total pembayaran:", result.totalPembayaran)
     console.log("Payload QRIS:", qrisPayload)
+
+    // Daftarkan pembayaran ke notifier global. Saat admin menyetujui pembayaran,
+    // popup voucher langsung muncul di halaman user tanpa refresh.
+    useEffect(() => {
+        watchVoucherPayment(result.idPembayaran, phone)
+    }, [result.idPembayaran, phone])
 
     useEffect(() => {
         let aktif = true
@@ -55,7 +61,7 @@ export default function Qris({ result, phone, onBack }: QrisProps) {
         setSedangMelapor(true)
         setLaporError(null)
 
-        try {
+        try {   
             const response = await fetch("/api/appointment/payment", {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
@@ -75,6 +81,7 @@ export default function Qris({ result, phone, onBack }: QrisProps) {
                 throw new Error(message)
             }
 
+            watchVoucherPayment(result.idPembayaran, phone)
             setSudahLapor(true)
         } catch (error) {
             setLaporError(

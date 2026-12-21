@@ -1,14 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { AlertCircle, Ban, CalendarDays, CheckCircle2, ClipboardList, LoaderCircle, PawPrint, Search, XCircle } from "lucide-react"
-
-import PaginationBar from "@/app/admin/dashboard/_components/PaginationBar"
+import { AlertCircle, Ban, CalendarDays, CheckCircle2, ClipboardList, LoaderCircle, PawPrint, XCircle } from "lucide-react"
+import AdminPagination from "@/app/admin/_components/AdminPagination"
+import AdminSearchInput from "@/app/admin/_components/AdminSearchInput"
 import BookingDetailModal from "./BookingDetailModal"
 import { formatDate, getBookingCode, getBookingPayment, toBookingDetailItem, type Booking } from "./bookingTypes"
 import StatusBadge from "./BookingStatusBadge"
-
-const PAGE_SIZE = 10
 
 export default function BookingList({
   search,
@@ -17,7 +15,10 @@ export default function BookingList({
   verificationError,
   fetching,
   filtered,
-  bookings,
+  pageItems,
+  page,
+  totalPages,
+  setPage,
   setSelected,
   setError,
   onVerify,
@@ -29,18 +30,16 @@ export default function BookingList({
   verificationError: string
   fetching: boolean
   filtered: Booking[]
-  bookings: Booking[]
+  pageItems: Booking[]
+  page: number
+  totalPages: number
+  setPage: (page: number) => void
   setSelected: (booking: Booking | null) => void
   setError: (value: string) => void
   onVerify: (booking: Booking, action: "approve" | "reject") => void
   verifyingId: number | null
 }) {
-  const [currentPage, setCurrentPage] = useState(1)
   const [detailBooking, setDetailBooking] = useState<Booking | null>(null)
-
-  const totalItems = filtered.length
-  const safePage = Math.min(currentPage, Math.max(1, Math.ceil(totalItems / PAGE_SIZE)))
-  const visibleBookings = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
   return (
     <>
@@ -56,22 +55,12 @@ export default function BookingList({
             </p>
           </div>
 
-          <div className="relative w-full sm:w-80">
-            <Search
-              size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-
-            <input
-              value={search}
-              onChange={e => {
-                setSearch(e.target.value)
-                setCurrentPage(1)
-              }}
-              placeholder="Cari kode, pelanggan, atau kucing..."
-              className="w-full border border-[#E9E5D9] bg-[#FAFAF8] text-black rounded-xl pl-10 pr-4 py-3 outline-none text-sm focus:ring-2 focus:ring-[#78917C]/30 focus:border-[#78917C] transition"
-            />
-          </div>
+          <AdminSearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Cari kode, pelanggan, atau kucing..."
+            className="w-full sm:w-80"
+          />
         </div>
 
         {fetchError && (
@@ -132,7 +121,7 @@ export default function BookingList({
                     </div>
                   </td>
                 </tr>
-              ) : visibleBookings.map(booking => (
+              ) : pageItems.map(booking => (
                 <tr
                   key={booking.idBooking}
                   onClick={() => setDetailBooking(booking)}
@@ -261,7 +250,7 @@ export default function BookingList({
                 </tr>
               ))}
 
-              {!fetching && filtered.length === 0 && (
+              {!fetching && pageItems.length === 0 && (
                 <tr>
                   <td colSpan={6} className="p-16 text-center">
                     <div className="flex flex-col items-center gap-3">
@@ -284,19 +273,13 @@ export default function BookingList({
           </table>
         </div>
 
-        <PaginationBar
-          currentPage={safePage}
-          totalItems={totalItems}
-          pageSize={PAGE_SIZE}
-          onPageChange={setCurrentPage}
-          itemLabel="booking"
+        <AdminPagination
+          page={page}
+          totalPages={totalPages}
+          totalRows={filtered.length}
+          label="booking"
+          onPageChange={setPage}
         />
-
-        <div className="px-5 py-4 border-t border-[#E9E5D9] bg-[#FAFAF8]">
-          <p className="text-xs text-gray-400">
-            Menampilkan {filtered.length} dari {bookings.length} booking
-          </p>
-        </div>
       </section>
 
       {detailBooking && (

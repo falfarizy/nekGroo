@@ -13,8 +13,15 @@ export interface LastPengajuan {
     tanggalReschedule: string | null;
 }
 
+export interface LoyaltyVoucherNotice {
+    kodeVoucher: string;
+    catName: string;
+    visitCount: number;
+}
+
 export interface BookingLookupResult {
     idBooking: number;
+    idPembayaran: number | null;
     customerName: string;
     phone: string;
     currentDate: string;
@@ -22,6 +29,7 @@ export interface BookingLookupResult {
     cats: Array<{ name: string; service: string }>;
     pendingRequest: PendingPengajuan | null;
     lastRequest: LastPengajuan | null;
+    loyaltyVouchers: LoyaltyVoucherNotice[];
 }
 
 export interface ReschedulePayload {

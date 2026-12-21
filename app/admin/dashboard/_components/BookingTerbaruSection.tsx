@@ -1,44 +1,50 @@
+"use client"
+
+import { useState } from "react"
 import { ArrowUpRight, ClipboardList } from "lucide-react"
 
+import AdminSearchInput from "@/app/admin/_components/AdminSearchInput"
+import AdminTableHeader from "@/app/admin/_components/AdminTableHeader"
 import BookingTerbaru from "@/app/admin/dashboard/booking/_components/BookingTerbaru"
 import type { BookingTerbaruItem } from "@/app/admin/dashboard/booking/_components/types"
 
 export default function BookingTerbaruSection({
-  bookings
+  bookings,
 }: {
   bookings: BookingTerbaruItem[]
 }) {
+  const [search, setSearch] = useState("")
+
   return (
-    <section className="bg-white rounded-2xl border border-[#E9E5D9] overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-6 border-b border-[#EEECE5]">
-        <div>
-          <h2 className="text-xl font-serif text-[#214B36]">
-            Semua Data Booking
-          </h2>
-
-          <p className="text-sm text-[#929B92] mt-1">
-            Menampilkan seluruh data pemesanan yang tercatat.
-          </p>
-        </div>
-
+    <section className="overflow-hidden rounded-2xl border border-[#E9E5D9] bg-white">
+      <AdminTableHeader
+        title="Booking Terbaru"
+        description="Ringkasan sepuluh pemesanan terbaru."
+      >
         <div className="flex items-center gap-2 text-sm text-[#78917C]">
           <ClipboardList size={16} />
           <span>{bookings.length} data</span>
         </div>
-      </div>
 
-      <BookingTerbaru bookings={bookings} pageSize={10} />
+        <AdminSearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Cari kode, pelanggan, atau kucing..."
+          className="w-full sm:w-80"
+        />
+      </AdminTableHeader>
 
-      <div className="flex items-center justify-between gap-3 p-5 border-t border-[#EEECE5] bg-[#FCFBF8]">
+      {/* key bikin pagination balik ke halaman 1 tiap kali search berubah. */}
+      <BookingTerbaru key={search} bookings={bookings} search={search} />
+
+      <div className="flex items-center justify-between gap-3 border-t border-[#EEECE5] bg-[#FCFBF8] p-5">
         <p className="text-xs text-[#929B92]">
           Data diambil langsung dari database.
         </p>
 
         <div className="flex items-center gap-1 text-[#78917C]">
           <ArrowUpRight size={16} />
-          <span className="text-xs font-medium">
-            NekGroo Admin
-          </span>
+          <span className="text-xs font-medium">NekGroo Admin</span>
         </div>
       </div>
     </section>

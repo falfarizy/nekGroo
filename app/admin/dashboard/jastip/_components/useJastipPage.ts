@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { useAdminPage } from "@/app/admin/_components/useAdminPage"
 import { initialForm } from "./jastipTypes"
 import type { Product } from "./jastipTypes"
 
@@ -190,6 +191,13 @@ export function useJastipPage() {
     )
   }, [products, search])
 
+  const pagination = useAdminPage(filteredProducts)
+
+  function handleSearch(value: string) {
+    setSearch(value)
+    pagination.resetPage()
+  }
+
   const totalStock = products.reduce(
     (total, product) => total + Number(product.stok || 0),
     0
@@ -210,7 +218,11 @@ export function useJastipPage() {
   return {
     products,
     search,
-    setSearch,
+    setSearch: handleSearch,
+    page: pagination.page,
+    setPage: pagination.setPage,
+    totalPages: pagination.totalPages,
+    pageItems: pagination.pageItems,
     form,
     setForm,
     editingId,

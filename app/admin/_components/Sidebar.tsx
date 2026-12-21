@@ -17,7 +17,8 @@ import {
   AlertTriangle,
   ChevronRight,
   LoaderCircle,
-  ShoppingBag
+  ShoppingBag,
+  TicketPercent
 } from "lucide-react"
 
 const menus = [
@@ -50,6 +51,11 @@ const menus = [
     name: "Pesanan Jastip",
     path: "/admin/dashboard/jastip/pesanan",
     icon: ShoppingBag
+  },
+  {
+    name: "Voucher",
+    path: "/admin/dashboard/voucher",
+    icon: TicketPercent
   },
   {
     name: "Pengaturan Toko",

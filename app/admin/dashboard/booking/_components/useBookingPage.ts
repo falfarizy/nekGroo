@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { useAdminPage } from "@/app/admin/_components/useAdminPage"
 import { getBookingCode, getBookingPayment } from "./bookingTypes"
 import type { Booking } from "./bookingTypes"
 
@@ -144,7 +145,7 @@ export function useBookingPage() {
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase()
 
-    return bookings.filter(booking => {
+    const matches = bookings.filter(booking => {
       const code = getBookingCode(booking).toLowerCase()
       const customer = booking.pelanggan?.nama?.toLowerCase() || ""
       const catNames = booking.detailBooking
@@ -158,7 +159,45 @@ export function useBookingPage() {
         catNames.includes(keyword)
       )
     })
+
+    // Booking yang sudah dilaporkan bayar dan menunggu verifikasi admin
+    // harus muncul paling atas. Urutan dalam grup memakai waktu lapor bayar
+    // terbaru, lalu ID booking terbesar sebagai fallback.
+    const reportTime = (booking: Booking) => {
+      const value = getBookingPayment(booking)?.waktuPembayaran
+      if (!value) return 0
+
+      const time = new Date(value).getTime()
+      return Number.isNaN(time) ? 0 : time
+    }
+
+    return matches.sort((a, b) => {
+      const aWaiting =
+        a.status === "pending" &&
+        getBookingPayment(a)?.status === "waiting_verification"
+          ? 1
+          : 0
+      const bWaiting =
+        b.status === "pending" &&
+        getBookingPayment(b)?.status === "waiting_verification"
+          ? 1
+          : 0
+
+      if (aWaiting !== bWaiting) return bWaiting - aWaiting
+
+      const timeDiff = reportTime(b) - reportTime(a)
+      if (timeDiff !== 0) return timeDiff
+
+      return b.idBooking - a.idBooking
+    })
   }, [bookings, search])
+
+  const pagination = useAdminPage(filtered)
+
+  function handleSearch(value: string) {
+    setSearch(value)
+    pagination.resetPage()
+  }
 
   const activeCount = bookings.filter(
     item => item.status === "scheduled"
@@ -196,7 +235,11 @@ export function useBookingPage() {
   return {
     bookings,
     search,
-    setSearch,
+    setSearch: handleSearch,
+    page: pagination.page,
+    setPage: pagination.setPage,
+    totalPages: pagination.totalPages,
+    pageItems: pagination.pageItems,
     selected,
     setSelected,
     reason,

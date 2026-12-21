@@ -1,34 +1,27 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import { ArrowUpRight, CalendarCheck2, CalendarDays, ChevronRight, PawPrint, Scissors } from "lucide-react"
 
-import PaginationBar from "@/app/admin/dashboard/_components/PaginationBar"
 import BookingDetailModal from "@/app/admin/dashboard/booking/_components/BookingDetailModal"
 import type { BookingTerbaruItem } from "@/app/admin/dashboard/booking/_components/types"
 import { formatDate } from "./jadwalUtils"
 import StatusBadge from "./JadwalStatusBadge"
 
-const PAGE_SIZE = 10
-
 export default function JadwalTable({
   bookings,
   bookingData,
   closedDates,
-  today
+  today,
+  searchNode,
 }: {
   bookings: unknown[]
   bookingData: BookingTerbaruItem[]
   closedDates: Record<string, string>
   today: string
+  searchNode?: ReactNode
 }) {
   const [selected, setSelected] = useState<BookingTerbaruItem | null>(null)
-  const [currentPage, setCurrentPage] = useState(1)
-
-  const totalItems = bookingData.length
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE))
-  const safePage = Math.min(currentPage, totalPages)
-  const visibleData = bookingData.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
   return (
     <>
@@ -44,9 +37,12 @@ export default function JadwalTable({
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-[#78917C]">
-            <CalendarCheck2 size={16} />
-            <span>{bookings.length} booking aktif</span>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex items-center gap-2 text-sm text-[#78917C]">
+              <CalendarCheck2 size={16} />
+              <span>{bookings.length} booking aktif</span>
+            </div>
+            {searchNode}
           </div>
         </div>
 
@@ -85,7 +81,7 @@ export default function JadwalTable({
             </thead>
 
             <tbody>
-              {visibleData.map(item => (
+              {bookingData.map(item => (
                 <tr
                   key={item.idBooking}
                   onClick={() => setSelected(item)}
@@ -226,14 +222,6 @@ export default function JadwalTable({
             </tbody>
           </table>
         </div>
-
-        <PaginationBar
-          currentPage={safePage}
-          totalItems={totalItems}
-          pageSize={PAGE_SIZE}
-          onPageChange={setCurrentPage}
-          itemLabel="jadwal"
-        />
 
         <div className="flex items-center justify-between gap-3 p-5 border-t border-[#EEECE5] bg-[#FCFBF8]">
           <p className="text-xs text-[#929B92]">

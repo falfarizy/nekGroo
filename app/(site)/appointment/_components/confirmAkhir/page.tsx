@@ -68,12 +68,15 @@ export default function ConfirmAkhir({
     const groomingTotal = catRows.reduce((acc, row) => acc + row.price, 0)
     const jastipItems = jastip?.pesanan ?? []
     const jastipTotal = jastip?.totalHarga ?? 0
-    const ongkir = 5000
+    const hasCats = cats.length > 0
+    const hasJastip = (jastip?.pesanan.length ?? 0) > 0
+    const ongkir = hasCats ? 5000 : 0
     const subtotal = groomingTotal + jastipTotal
     const statusVoucher = statusTampilanVoucher(vouchers, validasiVoucher)
-    const rincianDiskon = rincianDiskonVoucher(vouchers, subtotal, validasiVoucher.hasil)
-    const totalDiskon = hitungDiskonVoucher(vouchers, subtotal, validasiVoucher.hasil)
-    const totalPembayaran = subtotal - totalDiskon + ongkir
+    // Diskon voucher hanya berlaku untuk grooming (bukan jastip/ongkir).
+    const rincianDiskon = rincianDiskonVoucher(vouchers, groomingTotal, validasiVoucher.hasil)
+    const totalDiskon = hitungDiskonVoucher(vouchers, groomingTotal, validasiVoucher.hasil)
+    const totalPembayaran = Math.max(0, groomingTotal - totalDiskon) + jastipTotal + ongkir
     const voucherBelumValid =
         statusVoucher.some((status) =>
             status === "mengecek" ||
@@ -83,8 +86,6 @@ export default function ConfirmAkhir({
             status === "gagal"
         )
 
-    const hasCats = cats.length > 0
-    const hasJastip = (jastip?.pesanan.length ?? 0) > 0
     const canSubmit = hasJastip || (hasCats && !!selectedDate)
 
     const handleBuatQris = async () => {
@@ -205,13 +206,18 @@ export default function ConfirmAkhir({
 
                 {/* Voucher Diskon */}
                 {hasCats && (
-                <VoucherInput
-                    values={vouchers}
-                    onChange={setVouchers}
-                    subtotal={subtotal}
-                    statuses={statusVoucher}
-                    hasil={validasiVoucher.hasil}
-                />
+                <div className="flex flex-col gap-2">
+                    <VoucherInput
+                        values={vouchers}
+                        onChange={setVouchers}
+                        subtotal={groomingTotal}
+                        statuses={statusVoucher}
+                        hasil={validasiVoucher.hasil}
+                    />
+                    <p className="font-dmsans text-[11px] text-[#737A70]">
+                        Diskon voucher berlaku untuk layanan grooming saja (tidak termasuk jastip/ongkir).
+                    </p>
+                </div>
                 )}
 
                 <hr className="border-[0.5px] border-[#E4E5DA]" />
