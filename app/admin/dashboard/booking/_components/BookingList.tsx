@@ -39,8 +39,7 @@ export default function BookingList({
   const [detailBooking, setDetailBooking] = useState<Booking | null>(null)
 
   const totalItems = filtered.length
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE))
-  const safePage = Math.min(currentPage, totalPages)
+  const safePage = Math.min(currentPage, Math.max(1, Math.ceil(totalItems / PAGE_SIZE)))
   const visibleBookings = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
   return (
