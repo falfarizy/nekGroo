@@ -1,29 +1,47 @@
-import type { ReactNode } from "react"
-import { ArrowUpRight, CalendarCheck2, CalendarDays, PawPrint, Scissors } from "lucide-react"
+"use client"
+
+import { useState, type ReactNode } from "react"
+import { ArrowUpRight, CalendarCheck2, CalendarDays, ChevronRight, PawPrint, Scissors } from "lucide-react"
+
+import BookingDetailModal from "@/app/admin/dashboard/booking/_components/BookingDetailModal"
+import type { BookingTerbaruItem } from "@/app/admin/dashboard/booking/_components/types"
 import { formatDate } from "./jadwalUtils"
 import StatusBadge from "./JadwalStatusBadge"
 
-export default function JadwalTable({ bookings, bookingData, closedDates, today, searchNode }: { bookings: unknown[]; bookingData: Array<{ idBooking: number; bookingCode: string; jadwal: string; status: string; pelanggan: { nama: string } | null; detailBooking: Array<{ kucing: { nama: string } | null; grooming: { jenis: string } | null }> }>; closedDates: Record<string, string>; today: string; searchNode?: ReactNode }) {
+export default function JadwalTable({
+  bookings,
+  bookingData,
+  closedDates,
+  today,
+  searchNode,
+}: {
+  bookings: unknown[]
+  bookingData: BookingTerbaruItem[]
+  closedDates: Record<string, string>
+  today: string
+  searchNode?: ReactNode
+}) {
+  const [selected, setSelected] = useState<BookingTerbaruItem | null>(null)
+
   return (
     <>
       <section className="bg-white rounded-2xl border border-[#E9E5D9] overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-[#E9E5D9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-6 border-b border-[#EEECE5]">
           <div>
             <h2 className="text-xl font-serif text-[#214B36]">
               Daftar Jadwal
             </h2>
 
-            <p className="text-sm text-gray-400 mt-1">
-              Seluruh pemesanan yang masih berstatus terjadwal.
+            <p className="text-sm text-[#929B92] mt-1">
+              Seluruh pemesanan yang masih berstatus terjadwal. Klik baris untuk melihat detail.
             </p>
           </div>
 
-          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
             <div className="flex items-center gap-2 text-sm text-[#78917C]">
               <CalendarCheck2 size={16} />
               <span>{bookings.length} booking aktif</span>
             </div>
-
             {searchNode}
           </div>
         </div>
@@ -63,7 +81,7 @@ export default function JadwalTable({ bookings, bookingData, closedDates, today,
             </thead>
 
             <tbody>
-              {visibleData.map(item => (
+              {bookingData.map(item => (
                 <tr
                   key={item.idBooking}
                   onClick={() => setSelected(item)}
@@ -204,14 +222,6 @@ export default function JadwalTable({ bookings, bookingData, closedDates, today,
             </tbody>
           </table>
         </div>
-
-        <PaginationBar
-          currentPage={safePage}
-          totalItems={totalItems}
-          pageSize={PAGE_SIZE}
-          onPageChange={setCurrentPage}
-          itemLabel="jadwal"
-        />
 
         <div className="flex items-center justify-between gap-3 p-5 border-t border-[#EEECE5] bg-[#FCFBF8]">
           <p className="text-xs text-[#929B92]">

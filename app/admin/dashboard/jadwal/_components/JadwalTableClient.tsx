@@ -5,20 +5,9 @@ import { useMemo, useState } from "react"
 import AdminPagination from "@/app/admin/_components/AdminPagination"
 import AdminSearchInput from "@/app/admin/_components/AdminSearchInput"
 import { useAdminPage } from "@/app/admin/_components/useAdminPage"
+import type { BookingTerbaruItem } from "@/app/admin/dashboard/booking/_components/types"
 
 import JadwalTable from "./JadwalTable"
-
-type BookingRow = {
-  idBooking: number
-  bookingCode: string
-  jadwal: string
-  status: string
-  pelanggan: { nama: string } | null
-  detailBooking: Array<{
-    kucing: { nama: string } | null
-    grooming: { jenis: string } | null
-  }>
-}
 
 export default function JadwalTableClient({
   bookings,
@@ -27,7 +16,7 @@ export default function JadwalTableClient({
   today,
 }: {
   bookings: unknown[]
-  bookingData: BookingRow[]
+  bookingData: BookingTerbaruItem[]
   closedDates: Record<string, string>
   today: string
 }) {

@@ -1,10 +1,12 @@
+"use client"
+
+import { useState } from "react"
 import { AlertCircle, Ban, CalendarDays, CheckCircle2, ClipboardList, LoaderCircle, PawPrint, XCircle } from "lucide-react"
 import AdminPagination from "@/app/admin/_components/AdminPagination"
 import AdminSearchInput from "@/app/admin/_components/AdminSearchInput"
-import { formatDate, getBookingCode, getBookingPayment } from "./bookingTypes"
+import BookingDetailModal from "./BookingDetailModal"
+import { formatDate, getBookingCode, getBookingPayment, toBookingDetailItem, type Booking } from "./bookingTypes"
 import StatusBadge from "./BookingStatusBadge"
-
-const PAGE_SIZE = 10
 
 export default function BookingList({
   search,
@@ -27,23 +29,17 @@ export default function BookingList({
   fetchError: string
   verificationError: string
   fetching: boolean
-  filtered: import("./bookingTypes").Booking[]
-  pageItems: import("./bookingTypes").Booking[]
+  filtered: Booking[]
+  pageItems: Booking[]
   page: number
   totalPages: number
   setPage: (page: number) => void
-  setSelected: (booking: import("./bookingTypes").Booking | null) => void
+  setSelected: (booking: Booking | null) => void
   setError: (value: string) => void
   onVerify: (booking: Booking, action: "approve" | "reject") => void
   verifyingId: number | null
 }) {
-  const [currentPage, setCurrentPage] = useState(1)
   const [detailBooking, setDetailBooking] = useState<Booking | null>(null)
-
-  const totalItems = filtered.length
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE))
-  const safePage = Math.min(currentPage, totalPages)
-  const visibleBookings = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
 
   return (
     <>
