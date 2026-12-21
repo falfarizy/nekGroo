@@ -42,6 +42,13 @@ export default function TokoPage() {
       <TokoHistoryTable
         closures={page.closures}
         cancelled={page.cancelled}
+        search={page.search}
+        setSearch={page.setSearch}
+        pageItems={page.pageItems}
+        totalRows={page.totalRows}
+        page={page.page}
+        totalPages={page.totalPages}
+        setPage={page.setPage}
         fetchError={page.fetchError}
         fetching={page.fetching}
         toggleClosure={page.toggleClosure}

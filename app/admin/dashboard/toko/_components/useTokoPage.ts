@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { useAdminPage } from "@/app/admin/_components/useAdminPage"
 import { getJakartaToday, parseJakartaDay } from "@/app/lib/jakarta-date"
+import { formatPeriod } from "./tokoTypes"
 import { initialForm, type TokoForm } from "./tokoTypes"
 import type { Closure } from "./tokoTypes"
 
 export function useTokoPage() {
   const [closures, setClosures] = useState<Closure[]>([])
+  const [search, setSearch] = useState("")
   const [modal, setModal] = useState(false)
   const [loading, setLoading] = useState(false)
   const [fetching, setFetching] = useState(true)
@@ -97,6 +100,32 @@ export function useTokoPage() {
   }, [closures, now])
 
   const cancelled = closures.filter(item => !item.aktif)
+
+  const sortedHistory = useMemo(
+    () =>
+      [...closures].sort(
+        (a, b) => new Date(b.mulai).getTime() - new Date(a.mulai).getTime()
+      ),
+    [closures]
+  )
+
+  const filteredHistory = useMemo(() => {
+    const keyword = search.trim().toLowerCase()
+    if (!keyword) return sortedHistory
+    return sortedHistory.filter(item =>
+      [item.alasan, formatPeriod(item.mulai, item.selesai)]
+        .join(" ")
+        .toLowerCase()
+        .includes(keyword)
+    )
+  }, [search, sortedHistory])
+
+  const pagination = useAdminPage(filteredHistory)
+
+  function handleSearch(value: string) {
+    setSearch(value)
+    pagination.resetPage()
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -195,6 +224,13 @@ export function useTokoPage() {
   }
   return {
     closures,
+    search,
+    setSearch: handleSearch,
+    pageItems: pagination.pageItems,
+    totalRows: filteredHistory.length,
+    page: pagination.page,
+    totalPages: pagination.totalPages,
+    setPage: pagination.setPage,
     modal,
     setModal,
     loading,

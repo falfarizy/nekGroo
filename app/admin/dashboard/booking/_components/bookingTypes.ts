@@ -40,14 +40,20 @@ export type Booking = {
       harga?: number
     } | null
   }[]
-  pembayaran?: BookingPayment[] | BookingPayment | null
-  jastip?: Array<{
-    idDetailJastip: number
-    kode: string
-    namaBarang: string
-    jumlah: number
-    subtotal: number
-  }>
+  pembayaran?:
+    | {
+        idPembayaran?: number
+        status: string
+        totalHarga: number | string
+        waktuPembayaran?: string | Date | null
+      }[]
+    | {
+        idPembayaran?: number
+        status: string
+        totalHarga: number | string
+        waktuPembayaran?: string | Date | null
+      }
+    | null
 }
 
 export function getBookingCode(booking: Booking) {

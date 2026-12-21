@@ -1,6 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useMemo, useState } from "react"
+
+import AdminPagination from "@/app/admin/_components/AdminPagination"
+import { useAdminPage } from "@/app/admin/_components/useAdminPage"
 
 import PaginationBar from "@/app/admin/dashboard/_components/PaginationBar"
 import BookingDetailModal from "@/app/admin/dashboard/booking/_components/BookingDetailModal"
@@ -11,10 +14,10 @@ export type { BookingTerbaruItem } from "@/app/admin/dashboard/booking/_componen
 
 export default function BookingTerbaru({
   bookings,
-  pageSize
+  search,
 }: {
   bookings: BookingTerbaruItem[]
-  pageSize?: number
+  search: string
 }) {
   const [selected, setSelected] = useState<BookingTerbaruItem | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
@@ -27,18 +30,39 @@ export default function BookingTerbaru({
     ? bookings.slice((safePage - 1) * pageSize, safePage * pageSize)
     : bookings
 
-  return (
-    <>
-      <BookingTable bookings={visibleBookings} onSelect={setSelected} />
+  const filtered = useMemo(() => {
+    const keyword = search.trim().toLowerCase()
+    if (!keyword) return bookings
+    return bookings.filter((item) =>
+      [
+        item.bookingCode,
+        item.jadwal,
+        item.status,
+        item.pelanggan?.nama ?? "",
+        item.pelanggan?.phone ?? "",
+        ...item.detailBooking.map((detail) => detail.kucing?.nama ?? ""),
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(keyword),
+    )
+  }, [bookings, search])
 
-      {pageSize && (
-        <PaginationBar
-          currentPage={safePage}
-          totalItems={totalItems}
-          pageSize={pageSize}
-          onPageChange={setCurrentPage}
+  const pagination = useAdminPage(filtered)
+
+  return (
+    <div className="space-y-4">
+      <BookingTable bookings={pagination.pageItems} onSelect={setSelected} />
+
+      <div className="rounded-2xl border border-[#E9E5D9] bg-white">
+        <AdminPagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          totalRows={filtered.length}
+          label="booking"
+          onPageChange={pagination.setPage}
         />
-      )}
+      </div>
 
       {selected && (
         <BookingDetailModal
@@ -46,6 +70,6 @@ export default function BookingTerbaru({
           onClose={() => setSelected(null)}
         />
       )}
-    </>
+    </div>
   )
 }

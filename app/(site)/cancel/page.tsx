@@ -10,6 +10,8 @@ import type {
 import BookingLookupForm from "./_components/bookingLookupForm"
 import BookingSummary from "./_components/bookingSummary"
 import CancelNotice from "./_components/cancelNotice"
+import LoyaltyVoucherPopup from "@/app/(site)/_components/loyaltyVoucherPopup"
+import { watchVoucherPayment } from "@/app/(site)/_components/voucherNotifier"
 import PengajuanForm from "./_components/pengajuanForm"
 import PengajuanModeTabs from "./_components/pengajuanModeTabs"
 import PengajuanResultCard from "./_components/pengajuanResult"
@@ -36,6 +38,7 @@ export default function Canceled() {
     const [submitError, setSubmitError] = useState<string | null>(null)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [result, setResult] = useState<PengajuanResult | null>(null)
+    const [showVoucherPopup, setShowVoucherPopup] = useState(false)
 
     const hasPendingRequest = Boolean(booking?.pendingRequest)
     const isSameDate = Boolean(booking && selectedDate === booking.currentDate)
@@ -57,6 +60,7 @@ export default function Canceled() {
         setMode("reschedule")
         setSubmitError(null)
         setIsLookingUp(true)
+        setShowVoucherPopup(false)
 
         try {
             const params = new URLSearchParams({
@@ -76,6 +80,16 @@ export default function Canceled() {
             }
 
             setBooking(data)
+
+            // Booking lama/dummy tidak punya watch dari halaman QRIS. Daftarkan
+            // di sini agar notifier tetap bisa mendeteksi verifikasi admin.
+            if (data.idPembayaran != null && data.bookingStatus === "pending") {
+                watchVoucherPayment(data.idPembayaran, data.phone)
+            }
+
+            if ((data.loyaltyVouchers?.length ?? 0) > 0) {
+                setShowVoucherPopup(true)
+            }
         } catch (error) {
             setLookupError(
                 error instanceof Error ? error.message : "Gagal mencari booking",
@@ -162,6 +176,7 @@ export default function Canceled() {
         setMode("reschedule")
         setLookupError(null)
         setSubmitError(null)
+        setShowVoucherPopup(false)
     }
 
     const handleDateSelect = (date: string) => {
@@ -250,6 +265,13 @@ export default function Canceled() {
                     </>
                 )}
             </div>
+
+            {showVoucherPopup && booking?.loyaltyVouchers?.length ? (
+                <LoyaltyVoucherPopup
+                    vouchers={booking.loyaltyVouchers}
+                    onClose={() => setShowVoucherPopup(false)}
+                />
+            ) : null}
         </div>
     )
 }

@@ -1,32 +1,36 @@
 import { Ban, CalendarDays, CircleAlert, LoaderCircle, PawPrint, Plus, Store } from "lucide-react"
+import AdminPagination from "@/app/admin/_components/AdminPagination"
+import AdminSearchInput from "@/app/admin/_components/AdminSearchInput"
+import AdminTableHeader from "@/app/admin/_components/AdminTableHeader"
 import { formatPeriod } from "./tokoTypes"
 import StatusBadge from "./TokoStatusBadge"
 
-export default function TokoHistoryTable({ closures, cancelled, fetchError, fetching, toggleClosure, toggleLoading, now, setError, setModal }: { closures: import("./tokoTypes").Closure[]; cancelled: import("./tokoTypes").Closure[]; fetchError: string; fetching: boolean; toggleClosure: (item: import("./tokoTypes").Closure) => void; toggleLoading: number | null; now: number; setError: (value: string) => void; setModal: (value: boolean) => void }) {
+export default function TokoHistoryTable({ closures, cancelled, search, setSearch, pageItems, totalRows, page, totalPages, setPage, fetchError, fetching, toggleClosure, toggleLoading, now, setError, setModal }: { closures: import("./tokoTypes").Closure[]; cancelled: import("./tokoTypes").Closure[]; search: string; setSearch: (value: string) => void; pageItems: import("./tokoTypes").Closure[]; totalRows: number; page: number; totalPages: number; setPage: (value: number) => void; fetchError: string; fetching: boolean; toggleClosure: (item: import("./tokoTypes").Closure) => void; toggleLoading: number | null; now: number; setError: (value: string) => void; setModal: (value: boolean) => void }) {
   return (
       <section className="bg-white border border-[#E9E5D9] rounded-2xl overflow-hidden shadow-sm">
 
-        <div className="p-5 sm:p-6 border-b border-[#E9E5D9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-serif text-[#214B36]">
-              Riwayat Penutupan Toko
-            </h2>
+        <AdminTableHeader
+          title="Riwayat Penutupan Toko"
+          description="Seluruh periode penutupan toko."
+          meta={
+            <div className="flex flex-wrap gap-2 text-xs">
+              <span className="bg-[#F7F5EC] px-3 py-2 rounded-lg text-[#526D59]">
+                {closures.length} data
+              </span>
 
-            <p className="text-sm text-gray-400 mt-1">
-              Seluruh periode penutupan toko.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2 text-xs">
-            <span className="bg-[#F7F5EC] px-3 py-2 rounded-lg text-[#526D59]">
-              {closures.length} data
-            </span>
-
-            <span className="bg-gray-50 px-3 py-2 rounded-lg text-gray-500">
-              {cancelled.length} dibatalkan
-            </span>
-          </div>
-        </div>
+              <span className="bg-gray-50 px-3 py-2 rounded-lg text-gray-500">
+                {cancelled.length} dibatalkan
+              </span>
+            </div>
+          }
+        >
+          <AdminSearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Cari alasan atau tanggal penutupan..."
+            className="w-full sm:w-80"
+          />
+        </AdminTableHeader>
 
         {fetchError && (
           <div className="p-5">
@@ -73,13 +77,7 @@ export default function TokoHistoryTable({ closures, cancelled, fetchError, fetc
                     </div>
                   </td>
                 </tr>
-              ) : [...closures]
-                .sort(
-                  (a, b) =>
-                    new Date(b.mulai).getTime() -
-                    new Date(a.mulai).getTime()
-                )
-                .map(item => (
+              ) : pageItems.map(item => (
                   <tr
                     key={item.idPenutupan}
                     className="border-t border-[#F0EEE7] hover:bg-[#FAFAF8] transition-colors"
@@ -135,7 +133,7 @@ export default function TokoHistoryTable({ closures, cancelled, fetchError, fetc
                   </tr>
                 ))}
 
-              {!fetching && closures.length === 0 && (
+              {!fetching && pageItems.length === 0 && (
                 <tr>
                   <td colSpan={5} className="p-16 text-center">
                     <div className="flex flex-col items-center gap-3">
@@ -169,11 +167,13 @@ export default function TokoHistoryTable({ closures, cancelled, fetchError, fetc
           </table>
         </div>
 
-        <div className="px-5 py-4 border-t border-[#E9E5D9] bg-[#FAFAF8]">
-          <p className="text-xs text-gray-400">
-            Menampilkan {closures.length} riwayat penutupan toko
-          </p>
-        </div>
+        <AdminPagination
+          page={page}
+          totalPages={totalPages}
+          totalRows={totalRows}
+          label="riwayat penutupan"
+          onPageChange={setPage}
+        />
       </section>
   )
 }

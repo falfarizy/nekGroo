@@ -1,52 +1,30 @@
-"use client"
-
-import { useState } from "react"
-import { ArrowUpRight, CalendarCheck2, CalendarDays, ChevronRight, PawPrint, Scissors } from "lucide-react"
-
-import PaginationBar from "@/app/admin/dashboard/_components/PaginationBar"
-import BookingDetailModal from "@/app/admin/dashboard/booking/_components/BookingDetailModal"
-import type { BookingTerbaruItem } from "@/app/admin/dashboard/booking/_components/types"
+import type { ReactNode } from "react"
+import { ArrowUpRight, CalendarCheck2, CalendarDays, PawPrint, Scissors } from "lucide-react"
 import { formatDate } from "./jadwalUtils"
 import StatusBadge from "./JadwalStatusBadge"
 
-const PAGE_SIZE = 10
-
-export default function JadwalTable({
-  bookings,
-  bookingData,
-  closedDates,
-  today
-}: {
-  bookings: unknown[]
-  bookingData: BookingTerbaruItem[]
-  closedDates: Record<string, string>
-  today: string
-}) {
-  const [selected, setSelected] = useState<BookingTerbaruItem | null>(null)
-  const [currentPage, setCurrentPage] = useState(1)
-
-  const totalItems = bookingData.length
-  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE))
-  const safePage = Math.min(currentPage, totalPages)
-  const visibleData = bookingData.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-
+export default function JadwalTable({ bookings, bookingData, closedDates, today, searchNode }: { bookings: unknown[]; bookingData: Array<{ idBooking: number; bookingCode: string; jadwal: string; status: string; pelanggan: { nama: string } | null; detailBooking: Array<{ kucing: { nama: string } | null; grooming: { jenis: string } | null }> }>; closedDates: Record<string, string>; today: string; searchNode?: ReactNode }) {
   return (
     <>
       <section className="bg-white rounded-2xl border border-[#E9E5D9] overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-6 border-b border-[#EEECE5]">
+        <div className="p-5 sm:p-6 border-b border-[#E9E5D9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="text-xl font-serif text-[#214B36]">
               Daftar Jadwal
             </h2>
 
-            <p className="text-sm text-[#929B92] mt-1">
-              Seluruh pemesanan yang masih berstatus terjadwal. Klik baris untuk melihat detail.
+            <p className="text-sm text-gray-400 mt-1">
+              Seluruh pemesanan yang masih berstatus terjadwal.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-[#78917C]">
-            <CalendarCheck2 size={16} />
-            <span>{bookings.length} booking aktif</span>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2 text-sm text-[#78917C]">
+              <CalendarCheck2 size={16} />
+              <span>{bookings.length} booking aktif</span>
+            </div>
+
+            {searchNode}
           </div>
         </div>
 

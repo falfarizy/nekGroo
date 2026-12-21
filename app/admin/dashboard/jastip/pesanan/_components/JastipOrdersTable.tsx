@@ -1,4 +1,6 @@
-import { AlertCircle, CheckCircle2, LoaderCircle, Package, RefreshCw, Search, XCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, LoaderCircle, Package, XCircle } from "lucide-react";
+import AdminPagination from "@/app/admin/_components/AdminPagination";
+import AdminSearchInput from "@/app/admin/_components/AdminSearchInput";
 import { formatRupiah, type JastipOrder } from "./types";
 
 function PaymentStatusBadge({ status }: { status: string }) {
@@ -23,7 +25,10 @@ export default function JastipOrdersTable({
   fetchError,
   fetching,
   filtered,
-  orders,
+  pageItems,
+  page,
+  totalPages,
+  setPage,
   loadOrders,
   verifyingId,
   onVerify,
@@ -34,7 +39,10 @@ export default function JastipOrdersTable({
   fetchError: string;
   fetching: boolean;
   filtered: JastipOrder[];
-  orders: JastipOrder[];
+  pageItems: JastipOrder[];
+  page: number;
+  totalPages: number;
+  setPage: (page: number) => void;
   loadOrders: () => void;
   verifyingId: number | null;
   onVerify: (idPembayaran: number, action: "approve" | "reject") => Promise<void>;
@@ -49,22 +57,12 @@ export default function JastipOrdersTable({
         </div>
 
         <div className="flex gap-3 w-full sm:w-auto">
-          <div className="relative w-full sm:w-80">
-            <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari kode, pelanggan, atau produk..."
-              className="w-full border border-[#E9E5D9] bg-[#FAFAF8] text-black rounded-xl pl-10 pr-4 py-3 outline-none text-sm focus:ring-2 focus:ring-[#78917C]/30 focus:border-[#78917C] transition"
-            />
-          </div>
-          <button
-            onClick={loadOrders}
-            className="inline-flex items-center justify-center gap-2 border border-[#E9E5D9] bg-white px-4 py-3 rounded-xl text-sm text-[#286044] hover:bg-[#F7F5EC] transition"
-          >
-            <RefreshCw size={16} />
-            <span className="hidden sm:inline">Refresh</span>
-          </button>
+          <AdminSearchInput
+            value={search}
+            onChange={setSearch}
+            placeholder="Cari kode, pelanggan, atau produk..."
+            className="w-full sm:w-80"
+          />
         </div>
       </div>
 
@@ -108,7 +106,7 @@ export default function JastipOrdersTable({
                   </div>
                 </td>
               </tr>
-            ) : filtered.map((order) => {
+            ) : pageItems.map((order) => {
               const pendingPayment = order.payments.find((p) => p.status === "waiting_verification");
               const latestPayment = order.payments[0];
               const isVerifying = pendingPayment ? verifyingId === pendingPayment.idPembayaran : false;
@@ -182,7 +180,7 @@ export default function JastipOrdersTable({
               );
             })}
 
-            {!fetching && filtered.length === 0 && (
+            {!fetching && pageItems.length === 0 && (
               <tr>
                 <td colSpan={6} className="p-16 text-center">
                   <div className="flex flex-col items-center gap-3">
@@ -199,9 +197,13 @@ export default function JastipOrdersTable({
         </table>
       </div>
 
-      <div className="px-5 py-4 border-t border-[#E9E5D9] bg-[#FAFAF8]">
-        <p className="text-xs text-gray-400">Menampilkan {filtered.length} dari {orders.length} pesanan</p>
-      </div>
+      <AdminPagination
+        page={page}
+        totalPages={totalPages}
+        totalRows={filtered.length}
+        label="pesanan"
+        onPageChange={setPage}
+      />
     </section>
   );
 }
