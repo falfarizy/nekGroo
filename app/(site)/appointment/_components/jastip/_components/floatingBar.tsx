@@ -8,7 +8,7 @@ export default function FloatingBar({ ringkasan }: { ringkasan: RingkasanJastip 
     const { pesanan, totalBarang, totalHarga } = ringkasan
 
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[100px] z-50 flex justify-center px-4 sm:px-6">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[84px] sm:bottom-[100px] z-50 flex justify-center px-3 sm:px-6">
             <div className="pointer-events-auto w-full max-w-lg">
                 <div
                     id="rincian-titipan"
@@ -17,7 +17,7 @@ export default function FloatingBar({ ringkasan }: { ringkasan: RingkasanJastip 
                         isOpen ? "max-h-80 opacity-100" : "max-h-0 opacity-0 border-transparent"
                     }`}
                 >
-                    <div className="max-h-80 overflow-y-auto px-5 py-4">
+                    <div className="max-h-80 overflow-y-auto px-3.5 py-3.5 sm:px-5 sm:py-4">
                         <div className="mb-3 flex items-center justify-between gap-3">
                             <h2 className="font-fraunces text-[18px] text-[#233D31]">Rincian Titipan</h2>
                             <span className="rounded-full bg-[#F1F6EF] px-2.5 py-1 font-dmsans text-[11px] font-medium text-[#5E7264]">
@@ -59,23 +59,23 @@ export default function FloatingBar({ ringkasan }: { ringkasan: RingkasanJastip 
                     onClick={() => setIsOpen((prev) => !prev)}
                     aria-expanded={isOpen}
                     aria-controls="rincian-titipan"
-                    className={`flex w-full items-center justify-between gap-3 ${isOpen ? "rounded-b-2xl" : "rounded-2xl"} bg-[#286044] px-5 py-4 text-white shadow-2xl shadow-[#286044]/25 transition hover:bg-[#214B36]`}
+                    className={`flex w-full items-center justify-between gap-2 sm:gap-3 ${isOpen ? "rounded-b-2xl" : "rounded-2xl"} bg-[#286044] px-3.5 py-3 sm:px-5 sm:py-4 text-white shadow-2xl shadow-[#286044]/25 transition hover:bg-[#214B36]`}
                 >
-                    <span className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-5 w-5" aria-hidden="true">
+                    <span className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+                        <span className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true">
                                 <path d="M6 8h12l1 12H5L6 8Z" strokeLinejoin="round" />
                                 <path d="M9 8V6a3 3 0 0 1 6 0v2" strokeLinecap="round" />
                             </svg>
                         </span>
-                        <span className="text-left">
-                            <span className="block font-dmsans text-[11px] text-white/75">Total titipan</span>
-                            <span className="block font-dmsans text-[13px] font-medium">{totalBarang} barang dipilih</span>
+                        <span className="min-w-0 text-left">
+                            <span className="block font-dmsans text-[10px] sm:text-[11px] text-white/75">Total titipan</span>
+                            <span className="block truncate font-dmsans text-[12px] sm:text-[13px] font-medium">{totalBarang} barang dipilih</span>
                         </span>
                     </span>
 
-                    <span className="flex items-center gap-3">
-                        <span className="font-dmsans text-[17px] font-bold">{formatRupiah(totalHarga)}</span>
+                    <span className="flex shrink-0 items-center gap-2 sm:gap-3">
+                        <span className="font-dmsans text-[15px] sm:text-[17px] font-bold whitespace-nowrap">{formatRupiah(totalHarga)}</span>
                         <svg
                             viewBox="0 0 24 24"
                             fill="none"

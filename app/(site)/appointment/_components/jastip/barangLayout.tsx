@@ -24,7 +24,7 @@ export default function BarangLayout({
     const ringkasan = buatRingkasan(quantities, items)
 
     return (
-        <div className="flex flex-col gap-6 px-4 sm:px-6 py-6 sm:py-8">
+        <div className="flex flex-col gap-5 px-3 sm:px-6 py-5 sm:py-8">
             <div className="relative overflow-hidden rounded-3xl border border-[#DCE6D7] bg-gradient-to-br from-[#F5FAF3] via-white to-[#EEF4E8] p-6 sm:p-8">
                 <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#DCEAD5]/60 blur-2xl" />
                 <div className="absolute -bottom-8 left-10 h-24 w-24 rounded-full bg-[#E9F0E2]/80 blur-2xl" />

@@ -84,7 +84,7 @@ export default function KatalogBarang({
                 })}
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
                 {barangHalamanIni.map((barang) => {
                     const jumlah = quantities[barang.id] || 0
                     const isSelected = jumlah > 0
@@ -94,7 +94,7 @@ export default function KatalogBarang({
                     return (
                         <div
                             key={barang.id}
-                            className={`group flex flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 ${
+                            className={`group flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 ${
                                 isHabis
                                     ? "border-[#E4E5DA] opacity-65"
                                     : isSelected
@@ -109,46 +109,46 @@ export default function KatalogBarang({
                                 aria-pressed={isSelected}
                                 className="w-full text-left disabled:cursor-not-allowed"
                             >
-                                <div className="relative h-[170px] sm:h-[190px] bg-[#F3F6F1] overflow-hidden">
+                                <div className="relative h-[136px] sm:h-[180px] bg-[#F3F6F1] overflow-hidden">
                                     <Image
                                         src={barang.gambar}
                                         alt={barang.nama}
                                         fill
                                         sizes="(max-width: 768px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                                        className={`object-contain p-3 transition-transform duration-300 ${!isHabis ? "group-hover:scale-[1.03]" : ""}`}
+                                        className={`object-contain p-2.5 sm:p-3 transition-transform duration-300 ${!isHabis ? "group-hover:scale-[1.03]" : ""}`}
                                     />
-                                    <div className="absolute left-3 top-3">
-                                        <span className="rounded-full bg-white/92 backdrop-blur px-2.5 py-1 font-dmsans text-[10px] font-semibold uppercase tracking-[0.08em] text-[#4F6656] shadow-sm">
+                                    <div className="absolute left-2 top-2 max-w-[calc(100%-56px)] sm:left-3 sm:top-3">
+                                        <span className="block truncate rounded-full bg-white/92 backdrop-blur px-2 py-0.5 sm:px-2.5 sm:py-1 font-dmsans text-[9px] sm:text-[10px] font-semibold uppercase tracking-[0.06em] text-[#4F6656] shadow-sm">
                                             {barang.kategori}
                                         </span>
                                     </div>
                                     {isSelected && !isHabis && (
-                                        <div className="absolute right-3 top-3 rounded-full bg-[#286044] px-2.5 py-1 font-dmsans text-[11px] font-semibold text-white shadow">
-                                            {jumlah}x dipilih
+                                        <div className="absolute right-2 top-2 sm:right-3 sm:top-3 rounded-full bg-[#286044] px-2 py-0.5 sm:px-2.5 sm:py-1 font-dmsans text-[10px] sm:text-[11px] font-semibold text-white shadow">
+                                            {jumlah}x<span className="hidden sm:inline"> dipilih</span>
                                         </div>
                                     )}
                                     {isHabis && (
                                         <div className="absolute inset-0 flex items-center justify-center bg-[#233D31]/10">
-                                            <span className="rounded-full bg-white/95 px-3 py-1.5 font-dmsans text-[11px] font-semibold text-[#737A70] shadow-sm">
+                                            <span className="rounded-full bg-white/95 px-3 py-1 font-dmsans text-[11px] font-semibold text-[#737A70] shadow-sm">
                                                 Stok habis
                                             </span>
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="px-4 pt-4">
-                                    <h3 className="font-dmsans text-[14px] sm:text-[15px] font-semibold leading-5 text-[#233D31] line-clamp-2 min-h-[40px]">
+                                <div className="px-3 pt-3 sm:px-4 sm:pt-4">
+                                    <h3 className="font-dmsans text-[13px] sm:text-[15px] font-semibold leading-snug text-[#233D31] line-clamp-2 min-h-[36px] sm:min-h-[40px]">
                                         {barang.nama}
                                     </h3>
-                                    <p className="mt-2 font-dmsans text-[16px] font-bold text-[#286044]">
+                                    <p className="mt-1.5 font-dmsans text-[14px] sm:text-[16px] font-bold text-[#286044]">
                                         {formatRupiah(barang.harga)}
                                     </p>
                                 </div>
                             </button>
 
-                            <div className="mt-auto flex items-center justify-between gap-3 p-4 pt-3">
+                            <div className="mt-auto flex flex-col gap-2 p-3 pt-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2 sm:p-4 sm:pt-3">
                                 <span
-                                    className={`inline-flex items-center rounded-full px-2.5 py-1 font-dmsans text-[11px] font-medium ${
+                                    className={`inline-flex w-fit items-center rounded-full px-2.5 py-0.5 font-dmsans text-[11px] font-medium ${
                                         isHabis
                                             ? "bg-red-50 text-red-600"
                                             : stokMenipis
@@ -158,17 +158,17 @@ export default function KatalogBarang({
                                 >
                                     {isHabis ? "Habis" : `Stok ${barang.stok}`}
                                 </span>
-                                <div className="flex items-center gap-1.5 rounded-full border border-[#E3EADF] bg-[#FBFCFA] p-1">
+                                <div className="flex w-full items-center justify-between gap-1 rounded-full border border-[#E3EADF] bg-[#FBFCFA] p-1 sm:w-auto sm:justify-center">
                                     <button
                                         type="button"
                                         onClick={() => onQuantityChange(barang.id, -1)}
                                         disabled={jumlah === 0}
                                         aria-label={`Kurangi ${barang.nama}`}
-                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#286044] border border-[#DCE6D7] transition hover:bg-[#EEF4EA] disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:h-4 [&_svg]:w-4"
+                                        className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-white text-[#286044] border border-[#DCE6D7] transition hover:bg-[#EEF4EA] disabled:cursor-not-allowed disabled:opacity-40 [&_svg]:h-3.5 [&_svg]:w-3.5 sm:[&_svg]:h-4 sm:[&_svg]:w-4"
                                     >
                                         <MinusIcon />
                                     </button>
-                                    <span className="w-6 text-center font-dmsans text-[14px] font-bold text-[#233D31]">
+                                    <span className="min-w-[20px] text-center font-dmsans text-[13px] sm:text-[14px] font-bold text-[#233D31]">
                                         {jumlah}
                                     </span>
                                     <button
@@ -176,9 +176,9 @@ export default function KatalogBarang({
                                         onClick={() => onQuantityChange(barang.id, 1)}
                                         disabled={jumlah >= barang.stok}
                                         aria-label={`Tambah ${barang.nama}`}
-                                        className="flex h-8 w-8 items-center justify-center rounded-full bg-[#286044] text-white transition hover:bg-[#214B36] disabled:cursor-not-allowed disabled:bg-gray-300 [&_svg]:h-4 [&_svg]:w-4"
+                                        className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#286044] text-white transition hover:bg-[#214B36] disabled:cursor-not-allowed disabled:bg-gray-300 [&_svg]:h-3.5 [&_svg]:w-3.5 sm:[&_svg]:h-4 sm:[&_svg]:w-4"
                                     >
-                                        <PlusIcon />
+                                        <PlusIcon className="text-white" />
                                     </button>
                                 </div>
                             </div>
@@ -189,18 +189,19 @@ export default function KatalogBarang({
 
             <nav
                 aria-label="Navigasi halaman katalog barang"
-                className="flex items-center justify-between gap-3"
+                className="flex items-center justify-between gap-2"
             >
                 <button
                     type="button"
                     onClick={() => setHalamanAktif((halaman) => Math.max(1, halaman - 1))}
                     disabled={halamanSaatIni === 1}
-                    className="rounded-full border border-green-800 px-4 py-2 font-dmsans text-[12px] text-green-800 transition hover:bg-green-800 hover:text-white disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:hover:bg-gray-100 disabled:hover:text-gray-400"
+                    className="rounded-full border border-green-800 px-3 py-1.5 sm:px-4 sm:py-2 font-dmsans text-[11px] sm:text-[12px] text-green-800 transition hover:bg-green-800 hover:text-white disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:hover:bg-gray-100 disabled:hover:text-gray-400"
                 >
                     Sebelumnya
                 </button>
-                <p aria-live="polite" className="font-dmsans text-[12px] text-[#737A70]">
-                    Halaman {halamanSaatIni} dari {totalHalaman}
+                <p aria-live="polite" className="font-dmsans text-[11px] sm:text-[12px] text-[#737A70] whitespace-nowrap">
+                    <span className="sm:hidden">{halamanSaatIni} / {totalHalaman}</span>
+                    <span className="hidden sm:inline">Halaman {halamanSaatIni} dari {totalHalaman}</span>
                 </p>
                 <button
                     type="button"
@@ -208,7 +209,7 @@ export default function KatalogBarang({
                         setHalamanAktif((halaman) => Math.min(totalHalaman, halaman + 1))
                     }
                     disabled={halamanSaatIni === totalHalaman}
-                    className="rounded-full border border-green-800 px-4 py-2 font-dmsans text-[12px] text-green-800 transition hover:bg-green-800 hover:text-white disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:hover:bg-gray-100 disabled:hover:text-gray-400"
+                    className="rounded-full border border-green-800 px-3 py-1.5 sm:px-4 sm:py-2 font-dmsans text-[11px] sm:text-[12px] text-green-800 transition hover:bg-green-800 hover:text-white disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400 disabled:hover:bg-gray-100 disabled:hover:text-gray-400"
                 >
                     Berikutnya
                 </button>
