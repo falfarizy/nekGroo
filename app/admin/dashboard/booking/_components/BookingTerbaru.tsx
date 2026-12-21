@@ -5,6 +5,7 @@ import { useMemo, useState } from "react"
 import AdminPagination from "@/app/admin/_components/AdminPagination"
 import { useAdminPage } from "@/app/admin/_components/useAdminPage"
 
+import PaginationBar from "@/app/admin/dashboard/_components/PaginationBar"
 import BookingDetailModal from "@/app/admin/dashboard/booking/_components/BookingDetailModal"
 import BookingTable from "@/app/admin/dashboard/booking/_components/BookingTable"
 import type { BookingTerbaruItem } from "@/app/admin/dashboard/booking/_components/types"
@@ -19,6 +20,15 @@ export default function BookingTerbaru({
   search: string
 }) {
   const [selected, setSelected] = useState<BookingTerbaruItem | null>(null)
+  const [currentPage, setCurrentPage] = useState(1)
+
+  const totalItems = bookings.length
+  const totalPages = pageSize ? Math.max(1, Math.ceil(totalItems / pageSize)) : 1
+  const safePage = Math.min(currentPage, totalPages)
+
+  const visibleBookings = pageSize
+    ? bookings.slice((safePage - 1) * pageSize, safePage * pageSize)
+    : bookings
 
   const filtered = useMemo(() => {
     const keyword = search.trim().toLowerCase()

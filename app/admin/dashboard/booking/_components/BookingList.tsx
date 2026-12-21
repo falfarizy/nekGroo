@@ -4,6 +4,8 @@ import AdminSearchInput from "@/app/admin/_components/AdminSearchInput"
 import { formatDate, getBookingCode, getBookingPayment } from "./bookingTypes"
 import StatusBadge from "./BookingStatusBadge"
 
+const PAGE_SIZE = 10
+
 export default function BookingList({
   search,
   setSearch,
@@ -32,12 +34,20 @@ export default function BookingList({
   setPage: (page: number) => void
   setSelected: (booking: import("./bookingTypes").Booking | null) => void
   setError: (value: string) => void
-  onVerify: (booking: import("./bookingTypes").Booking, action: "approve" | "reject") => void
+  onVerify: (booking: Booking, action: "approve" | "reject") => void
   verifyingId: number | null
 }) {
-  return (
-      <section className="bg-white border border-[#E9E5D9] rounded-2xl overflow-hidden shadow-sm">
+  const [currentPage, setCurrentPage] = useState(1)
+  const [detailBooking, setDetailBooking] = useState<Booking | null>(null)
 
+  const totalItems = filtered.length
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE))
+  const safePage = Math.min(currentPage, totalPages)
+  const visibleBookings = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+
+  return (
+    <>
+      <section className="bg-white border border-[#E9E5D9] rounded-2xl overflow-hidden shadow-sm">
         <div className="p-5 sm:p-6 border-b border-[#E9E5D9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="text-xl font-serif text-[#214B36]">
@@ -45,7 +55,7 @@ export default function BookingList({
             </h2>
 
             <p className="text-sm text-gray-400 mt-1">
-              Daftar seluruh pemesanan pelanggan.
+              Daftar seluruh pemesanan pelanggan. Klik baris untuk melihat detail.
             </p>
           </div>
 
@@ -118,7 +128,17 @@ export default function BookingList({
               ) : pageItems.map(booking => (
                 <tr
                   key={booking.idBooking}
-                  className="border-t border-[#F0EEE7] hover:bg-[#FAFAF8] transition-colors"
+                  onClick={() => setDetailBooking(booking)}
+                  onKeyDown={event => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault()
+                      setDetailBooking(booking)
+                    }
+                  }}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Lihat detail ${getBookingCode(booking)}`}
+                  className="cursor-pointer border-t border-[#F0EEE7] hover:bg-[#FAFAF8] focus:bg-[#F7F5EC] focus:outline-none transition-colors"
                 >
                   <td className="px-5 py-4">
                     <span className="font-semibold text-[#286044]">
@@ -177,7 +197,11 @@ export default function BookingList({
                         return (
                           <div className="flex flex-wrap gap-2">
                             <button
-                              onClick={() => onVerify(booking, "approve")}
+                              type="button"
+                              onClick={event => {
+                                event.stopPropagation()
+                                onVerify(booking, "approve")
+                              }}
                               disabled={isVerifying}
                               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-green-700 bg-green-50 hover:bg-green-100 transition text-xs font-medium disabled:opacity-50"
                             >
@@ -186,7 +210,11 @@ export default function BookingList({
                             </button>
 
                             <button
-                              onClick={() => onVerify(booking, "reject")}
+                              type="button"
+                              onClick={event => {
+                                event.stopPropagation()
+                                onVerify(booking, "reject")
+                              }}
                               disabled={isVerifying}
                               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg text-red-600 hover:bg-red-50 transition text-xs font-medium disabled:opacity-50"
                             >
@@ -200,7 +228,9 @@ export default function BookingList({
                       if (booking.status === "scheduled") {
                         return (
                           <button
-                            onClick={() => {
+                            type="button"
+                            onClick={event => {
+                              event.stopPropagation()
                               setSelected(booking)
                               setError("")
                             }}
@@ -255,5 +285,13 @@ export default function BookingList({
           onPageChange={setPage}
         />
       </section>
+
+      {detailBooking && (
+        <BookingDetailModal
+          booking={toBookingDetailItem(detailBooking)}
+          onClose={() => setDetailBooking(null)}
+        />
+      )}
+    </>
   )
 }

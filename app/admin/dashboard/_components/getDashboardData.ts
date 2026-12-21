@@ -19,16 +19,14 @@ export interface DashboardData {
   bookingHariIni: number
   totalProduk: number
   totalPelanggan: number
+  todayBookings: BookingTerbaruItem[]
   bookings: BookingTerbaruItem[]
 }
 
 function getTodayDate() {
-  const today = new Date()
-  const year = today.getFullYear()
-  const month = String(today.getMonth() + 1).padStart(2, "0")
-  const day = String(today.getDate()).padStart(2, "0")
-
-  return `${year}-${month}-${day}`
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta"
+  }).format(new Date())
 }
 
 export async function getDashboardData(): Promise<DashboardData> {
@@ -39,7 +37,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     bookingHariIniResult,
     totalProdukResult,
     totalPelangganResult,
-    bookingTerbaru,
+    allBookings,
     customers,
     details,
     payments,
@@ -104,7 +102,7 @@ export async function getDashboardData(): Promise<DashboardData> {
       )
   ])
 
-  const bookings: BookingTerbaruItem[] = bookingTerbaru.map(item => {
+  const bookings: BookingTerbaruItem[] = allBookings.map(item => {
     const payment =
       payments.find(
         payment =>
@@ -158,12 +156,17 @@ export async function getDashboardData(): Promise<DashboardData> {
     }
   })
 
+  const todayBookings = bookings
+    .filter(item => item.jadwal === today)
+    .sort((a, b) => a.slot - b.slot)
+
   return {
     today,
     totalBooking: totalBookingResult[0]?.total ?? 0,
     bookingHariIni: bookingHariIniResult[0]?.total ?? 0,
     totalProduk: totalProdukResult[0]?.total ?? 0,
     totalPelanggan: totalPelangganResult[0]?.total ?? 0,
+    todayBookings,
     bookings
   }
 }
