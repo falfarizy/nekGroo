@@ -41,7 +41,10 @@ export default function JastipPage() {
         fetchError={page.fetchError}
         fetching={page.fetching}
         filteredProducts={page.filteredProducts}
-        products={page.products}
+        pageItems={page.pageItems}
+        page={page.page}
+        totalPages={page.totalPages}
+        setPage={page.setPage}
         openEdit={page.openEdit}
         handleDelete={page.handleDelete}
         deleteLoading={page.deleteLoading}

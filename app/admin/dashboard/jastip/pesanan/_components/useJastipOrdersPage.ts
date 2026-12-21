@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAdminPage } from "@/app/admin/_components/useAdminPage";
 import type { JastipOrder } from "./types";
 
 export function useJastipOrdersPage() {
@@ -85,6 +86,13 @@ export function useJastipOrdersPage() {
     });
   }, [orders, search]);
 
+  const pagination = useAdminPage(filtered);
+
+  function handleSearch(value: string) {
+    setSearch(value);
+    pagination.resetPage();
+  }
+
   const totalOrders = orders.length;
   const totalItems = orders.reduce((acc, o) => acc + o.items.reduce((s, i) => s + i.jumlah, 0), 0);
   const totalRevenue = orders.reduce((acc, o) => acc + Number(o.totalHarga || 0), 0);
@@ -96,8 +104,12 @@ export function useJastipOrdersPage() {
   return {
     orders,
     filtered,
+    pageItems: pagination.pageItems,
+    page: pagination.page,
+    totalPages: pagination.totalPages,
+    setPage: pagination.setPage,
     search,
-    setSearch,
+    setSearch: handleSearch,
     fetching,
     fetchError,
     actionError,

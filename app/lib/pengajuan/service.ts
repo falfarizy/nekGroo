@@ -20,6 +20,7 @@ import {
 } from "@/app/lib/booking/date";
 import { GROOMING_LABEL } from "@/app/lib/catalog";
 import { getClosedDates, getClosureDates } from "@/app/lib/store-availability";
+import { getLoyaltyVouchersForBookings } from "@/app/lib/voucher/loyalty";
 
 import type {
     AdminPengajuanItem,
@@ -109,6 +110,7 @@ export async function lookupBookingForReschedule(
     const [row] = await db
         .select({
             idBooking: booking.idBooking,
+            idPembayaran: booking.idPembayaran,
             currentDate: booking.jadwal,
             bookingStatus: booking.status,
             customerName: pelanggan.nama,
@@ -130,11 +132,20 @@ export async function lookupBookingForReschedule(
     }
 
     const catRows = await db
-        .select({ name: kucing.nama, jenis: grooming.jenis })
+        .select({
+            idKucing: kucing.idKucing,
+            name: kucing.nama,
+            jenis: grooming.jenis,
+            hitungKunjungan: kucing.hitungKunjungan,
+        })
         .from(detailBooking)
         .innerJoin(kucing, eq(detailBooking.idKucing, kucing.idKucing))
         .innerJoin(grooming, eq(detailBooking.idGrooming, grooming.idGrooming))
         .where(eq(detailBooking.idBooking, idBooking));
+
+    // Tampilkan voucher loyalty yang belum dipakai untuk kucing pada booking ini.
+    // Voucher ini dibuat otomatis saat verifikasi admin pada kelipatan grooming ke-10.
+    const loyaltyVouchers = await getLoyaltyVouchersForBookings([idBooking]);
 
     const pengajuanRows = await db
         .select({
@@ -159,6 +170,7 @@ export async function lookupBookingForReschedule(
 
     return {
         idBooking: row.idBooking,
+        idPembayaran: row.idPembayaran,
         customerName: row.customerName,
         phone,
         currentDate: row.currentDate,
@@ -174,6 +186,7 @@ export async function lookupBookingForReschedule(
               }
             : null,
         lastRequest,
+        loyaltyVouchers,
     };
 }
 

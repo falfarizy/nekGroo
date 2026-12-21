@@ -1,24 +1,29 @@
+import type { ReactNode } from "react"
 import { ArrowUpRight, CalendarCheck2, CalendarDays, PawPrint, Scissors } from "lucide-react"
 import { formatDate } from "./jadwalUtils"
 import StatusBadge from "./JadwalStatusBadge"
 
-export default function JadwalTable({ bookings, bookingData, closedDates, today }: { bookings: unknown[]; bookingData: Array<{ idBooking: number; bookingCode: string; jadwal: string; status: string; pelanggan: { nama: string } | null; detailBooking: Array<{ kucing: { nama: string } | null; grooming: { jenis: string } | null }> }>; closedDates: Record<string, string>; today: string }) {
+export default function JadwalTable({ bookings, bookingData, closedDates, today, searchNode }: { bookings: unknown[]; bookingData: Array<{ idBooking: number; bookingCode: string; jadwal: string; status: string; pelanggan: { nama: string } | null; detailBooking: Array<{ kucing: { nama: string } | null; grooming: { jenis: string } | null }> }>; closedDates: Record<string, string>; today: string; searchNode?: ReactNode }) {
   return (
       <section className="bg-white rounded-2xl border border-[#E9E5D9] overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-6 border-b border-[#EEECE5]">
+        <div className="p-5 sm:p-6 border-b border-[#E9E5D9] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 className="text-xl font-serif text-[#214B36]">
               Daftar Jadwal
             </h2>
 
-            <p className="text-sm text-[#929B92] mt-1">
+            <p className="text-sm text-gray-400 mt-1">
               Seluruh pemesanan yang masih berstatus terjadwal.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 text-sm text-[#78917C]">
-            <CalendarCheck2 size={16} />
-            <span>{bookings.length} booking aktif</span>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
+            <div className="flex items-center gap-2 text-sm text-[#78917C]">
+              <CalendarCheck2 size={16} />
+              <span>{bookings.length} booking aktif</span>
+            </div>
+
+            {searchNode}
           </div>
         </div>
 

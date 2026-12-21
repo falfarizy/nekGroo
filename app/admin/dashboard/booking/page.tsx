@@ -34,7 +34,10 @@ export default function BookingPage() {
         verificationError={page.verificationError}
         fetching={page.fetching}
         filtered={page.filtered}
-        bookings={page.bookings}
+        pageItems={page.pageItems}
+        page={page.page}
+        totalPages={page.totalPages}
+        setPage={page.setPage}
         setSelected={page.setSelected}
         setError={page.setError}
         onVerify={page.handleVerify}
