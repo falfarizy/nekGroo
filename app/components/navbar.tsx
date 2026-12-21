@@ -1,16 +1,28 @@
-import {FloatingMenu} from "@/app/components/burgerMenu"
+import { FloatingMenu } from "@/app/components/burgerMenu"
 import Link from "next/link"
 
 export function Navbar() {
     return (
-            <nav className="fixed z-50 bottom-6 left-1/2 -translate-x-1/2 flex flex-row items-center w-[300] lg:w-[450] bg-green-800 rounded-full py-2 px-6 shadow-2xl">
-                <div className="basis-1/3">
-                    <Link className="text-2xl font-bold" href="/">NekGroo</Link>
-                </div>
-                <div className="basis-2/3 flex items-center gap-3 justify-end">
-                    <Link className="text-black font-bold bg-amber-100 rounded-full px-4 py-3 text-[14px]" href="/appointment">Book Now!</Link>
-                    <FloatingMenu/>
-                </div>
-            </nav>
+        <nav
+            aria-label="Navigasi utama"
+            className="fixed bottom-4 left-1/2 z-50 flex w-[min(76vw,290px)] -translate-x-1/2 items-center justify-between gap-2 rounded-full border border-white/15 bg-[#1D4734]/95 px-3.5 py-1.5 shadow-2xl backdrop-blur-md sm:bottom-6 sm:w-[420px] sm:px-5 sm:py-2"
+        >
+            <Link
+                className="pl-1 font-fraunces text-lg font-bold tracking-tight text-white sm:text-xl"
+                href="/"
+            >
+                NekGroo
+            </Link>
+
+            <div className="flex items-center gap-2">
+                <Link
+                    className="whitespace-nowrap rounded-full bg-[#DDEA9D] px-4 py-2 font-dmsans text-xs font-bold text-[#1D4734] transition active:scale-[0.98] hover:bg-[#d2e286] sm:px-5 sm:text-sm"
+                    href="/appointment"
+                >
+                    Booking
+                </Link>
+                <FloatingMenu />
+            </div>
+        </nav>
     )
 }

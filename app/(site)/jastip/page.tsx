@@ -180,22 +180,22 @@ export default function JastipPage() {
         )}
 
         {step === 2 && (
-          <div className="flex flex-col gap-6">
-            <div className="bg-white rounded-[18px] border border-[#E4E5DA] px-6 py-8">
+          <div className="flex flex-col gap-5 sm:gap-6">
+            <div className="bg-white rounded-[18px] border border-[#E4E5DA] px-4 py-6 sm:px-6 sm:py-8">
               <h2 className="font-fraunces text-[24px] text-[#233D31] mb-1">Data Pemesan</h2>
               <p className="font-dmsans text-[13px] text-[#737A70] mb-4">Isi data untuk konfirmasi dan verifikasi pembayaran.</p>
-              <div className="max-w-[550px]">
+              <div className="w-full max-w-[550px]">
                 <FormCust formData={customer} onChange={setCustomer} />
               </div>
             </div>
             <div className="flex justify-between gap-3">
-              <button onClick={() => setStep(1)} className="border-2 border-green-800 rounded-[20px] h-[50px] px-8 text-green-800 hover:bg-green-800 hover:text-white font-dmsans">
+              <button onClick={() => setStep(1)} className="flex-1 sm:flex-initial border-2 border-green-800 rounded-[20px] h-[50px] px-6 sm:px-8 text-green-800 hover:bg-green-800 hover:text-white font-dmsans">
                 Kembali
               </button>
               <button
                 onClick={() => setStep(3)}
                 disabled={!customer.name.trim() || !customer.phone.trim() || !customer.alamat.trim()}
-                className="bg-green-800 hover:bg-green-900 h-[50px] px-8 rounded-[20px] text-white font-dmsans disabled:bg-gray-400 disabled:cursor-not-allowed"
+                className="flex-1 sm:flex-initial bg-green-800 hover:bg-green-900 h-[50px] px-6 sm:px-8 rounded-[20px] text-white font-dmsans disabled:bg-gray-400 disabled:cursor-not-allowed"
               >
                 Lanjut
               </button>
